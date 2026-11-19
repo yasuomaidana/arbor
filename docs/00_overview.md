@@ -42,3 +42,4 @@ Recursive CTE queries load an entire subtree or ancestor chain in a single round
 
 - [Recursive CTE Traversals (`arbor-diesel`)](cte_hierarchies.md)
 - [Forest Rollups and Attribute Inheritance (`arbor-tree`)](tree_aggregation.md)
+- [Roll-up extensions: keyed roll-ups and effective-dated membership](01_rollup_extensions.md) (requirement draft)
