@@ -512,7 +512,7 @@ dependencies = [
 [[package]]
 name = "diesel-libsql"
 version = "0.1.4"
-source = "git+https://github.com/yasuomaidana/diesel-libsql?branch=develop#a7dd950f5ed91a128d76d32ff06d4499ade9991f"
+source = "git+https://github.com/yasuomaidana/diesel-libsql?tag=v0.1.5-fork.1#a7dd950f5ed91a128d76d32ff06d4499ade9991f"
 dependencies = [
  "diesel",
  "diesel-cte-ext",
