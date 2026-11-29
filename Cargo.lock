@@ -63,6 +63,7 @@ dependencies = [
  "diesel",
  "diesel-cte-ext",
  "diesel-libsql",
+ "libsqlite3-sys",
  "rstest",
 ]
 
