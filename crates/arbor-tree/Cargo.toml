@@ -6,6 +6,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 description = "Database-free acyclic trees: in-memory forests, cycle guards, generic rollups, and attribute inheritance."
+keywords = ["tree", "forest", "hierarchy", "rollup", "acyclic"]
+categories = ["data-structures", "algorithms"]
+documentation = "https://docs.rs/arbor-tree"
 
 [dependencies]
 serde = { workspace = true }

@@ -22,3 +22,8 @@ libsql = ["dep:diesel-libsql"]
 
 [dev-dependencies]
 rstest = { workspace = true }
+
+# Windows runners ship no system SQLite, so the SQLite tests could not link (LNK1181 sqlite3.lib). Feature unification
+# makes diesel's own libsqlite3-sys build the bundled copy there; other platforms keep using the system library.
+[target.'cfg(windows)'.dev-dependencies]
+libsqlite3-sys = { version = "0.37", features = ["bundled"] }
