@@ -18,10 +18,10 @@ use super::{CTE, CTE_COLUMNS, Direction, Hierarchy, Seed, Step};
 pub(crate) type RowTraversal<DB, ST, K, S> =
     WithRecursive<DB, (), Seed<ST, K>, Step<ST>, RowBody<S>>;
 
-/// Builds the traversal; `selection` must be columns of the hierarchy's table.
+/// Builds the traversal from `start`, or from every root; `selection` must be columns of the hierarchy's table.
 pub(crate) fn traverse_rows<DB, ST, K, S>(
     hierarchy: Hierarchy,
-    start: K,
+    start: Option<K>,
     direction: Direction,
     selection: S,
 ) -> RowTraversal<DB, ST, K, S>
@@ -93,6 +93,36 @@ where
         out.push_identifier("depth")?;
         out.push_sql(", ");
         table.push_column(h.id, &mut out)
+    }
+}
+
+/// Asks PostgreSQL to run the moves within one table one at a time, until the transaction ends.
+#[derive(Debug, Clone, Copy, QueryId)]
+pub struct LockMoves {
+    pub(crate) table: &'static str,
+}
+
+impl<DB> QueryFragment<DB> for LockMoves
+where
+    DB: Backend + HasSqlType<Text>,
+    str: ToSql<Text, DB>,
+{
+    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
+        out.push_sql("SELECT pg_advisory_xact_lock(hashtextextended(");
+        out.push_bind_param::<Text, str>(self.table)?;
+        out.push_sql(", 0))");
+        Ok(())
+    }
+}
+
+/// Returns one row when a PostgreSQL transaction keeps reading from its first snapshot.
+#[derive(Debug, Clone, Copy, QueryId)]
+pub struct IsRepeatableRead;
+
+impl<DB: Backend> QueryFragment<DB> for IsRepeatableRead {
+    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
+        out.push_sql("SELECT 1 WHERE current_setting('transaction_isolation') = 'repeatable read'");
+        Ok(())
     }
 }
 

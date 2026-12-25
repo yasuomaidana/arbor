@@ -12,7 +12,10 @@ Typed `WITH RECURSIVE` descendant and ancestor traversals for adjacency-list hie
 
 ### libSQL
 
-The traversals work on every backend that implements `diesel_cte_ext::RecursiveBackend`, so libSQL needs no feature here. Add `diesel-libsql` with its `cte-ext` feature to your own manifest. That feature is not in the crates.io release yet (upstream PRs `yackey-labs/diesel-libsql#5` and `#6`), so use the fork:
+The traversals work on every backend that implements `diesel_cte_ext::RecursiveBackend`, libSQL included. Its `diesel-libsql` crate only has that support in a git fork (upstream PRs `yackey-labs/diesel-libsql#5` and `#6`), and crates.io takes no git dependencies. So:
+
+- **From git**, enable the `libsql` feature of `arbor-diesel`, which adds and re-exports the fork.
+- **From crates.io**, that feature does not exist. Add the fork to your own manifest:
 
 ```toml
 diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", features = ["cte-ext"] }
@@ -28,7 +31,7 @@ arbor-diesel = { version = "0.2", features = ["derive", "sqlite"] }
 
 ```rust
 use arbor_diesel::ArborTable;
-use arbor_tree::ArborNode;
+use arbor_tree::{ArborNode, Tree};
 use diesel::prelude::*;
 
 diesel::table! {
@@ -51,13 +54,20 @@ struct Category {
     items: i64,
 }
 
-fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistError> {
-    // One recursive query, whole rows, and a tree to work with.
-    let forest = Category::CATALOG.load_forest(conn, "electronics".to_string())?;
-    let total = forest.first().and_then(|root| root.checked_sum_rollup(&|c| c.items));
-    println!("items: {total:?}");
+// `Tree<Category>` reads the struct's fields directly and holds the nested trees in `children`.
+fn print(tree: &Tree<Category>) {
+    println!("{}{}: {} items", "  ".repeat(tree.depth), tree.id, tree.items);
+    tree.children.iter().for_each(print);
+}
 
-    // Rejected if `laptops` is above `computers`.
+fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistError> {
+    // One recursive query, nested structs. `load_forest(conn)` loads every tree instead.
+    if let Some(tree) = Category::CATALOG.load_tree(conn, "electronics".to_string())? {
+        print(&tree);
+        println!("total: {:?}", tree.checked_sum_rollup(&|c| c.items));
+    }
+
+    // Rejected if `laptops` is above `computers`, also when another move runs at the same time.
     Category::CATALOG.reparent(conn, "laptops".to_string(), Some("computers".to_string()))
 }
 ```
@@ -66,7 +76,8 @@ fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistEr
 |---|---|
 | `load_subtree(conn, id)` | The node and its descendants as structs, by depth |
 | `load_ancestors(conn, id)` | The node and its ancestors as structs, from the node to the root |
-| `load_forest(conn, id)` | The subtree as `arbor_tree::TreeNode`s |
+| `load_tree(conn, id)` | The node with its subtree nested in it, as `Option<Tree<T>>` |
+| `load_forest(conn)` | Every tree of the hierarchy, as `Vec<Tree<T>>` |
 | `reparent(conn, id, new_parent)` | Moves the node in one transaction, or reports the cycle |
 | `descendants::<DB>(id)`, `ancestors::<DB>(id)` | The query for `(id, parent_id, depth)` rows |
 
@@ -102,6 +113,6 @@ assert!(!reached_depth_limit(&CATALOG_NODES, &subtree));
 1. **Injection-safe.** Table and column names are `&'static str` constants emitted through the backend's identifier quoting. Start IDs, discriminator values, and scope keys are bound parameters.
 2. **Bounded termination.** Every traversal stops at `max_depth` (default `64`), preventing infinite recursion on cyclic data. `reached_depth_limit` detects when a result set reached the configured depth ceiling.
 3. **No partial trees.** The `load_*` functions fail with `PersistError::DepthLimit` when a tree is deeper than `max_depth`.
-4. **Safe moves.** The cycle check of `reparent` follows stored parents through soft-deleted, inactive and out-of-scope-key rows. Two concurrent moves can still form a cycle together under PostgreSQL's default isolation: run them in serializable transactions.
+4. **Safe moves.** The cycle check of `reparent` follows stored parents through soft-deleted, inactive and out-of-scope-key rows. Concurrent moves cannot form a cycle together: on PostgreSQL, moves within one table wait for each other, and a `REPEATABLE READ` transaction gets an error because it could not see the other move. An `UPDATE` of the parent column outside `reparent` is not covered.
 5. **Prepared-statement cache isolation.** Because the generated SQL depends on the runtime `Hierarchy` descriptor, traversal query fragments opt out of Diesel's type-keyed prepared-statement cache so queries across different tables or filters never collide.
 6. **One SQLite flavor per process.** Plain `diesel::sqlite` and `diesel_libsql` resolve to the same `sqlite3_*` symbols; run their integration tests in separate binaries.

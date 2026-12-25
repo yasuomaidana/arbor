@@ -109,14 +109,27 @@ macro_rules! persistence_tests {
             }
 
             #[rstest]
-            fn a_forest_starts_at_the_requested_node() {
+            fn a_tree_nests_the_structs_under_the_requested_node() {
                 let mut conn = conn();
-                let forest = Label::TOPICS.load_forest(&mut conn, 4).expect("forest");
-                assert_eq!(forest.len(), 1);
-                assert_eq!((forest[0].id, forest[0].parent_id), (4, None));
-                assert_eq!(forest[0].children[0].data.name, "e");
-                let nothing = Label::TOPICS.load_forest(&mut conn, 2).expect("no rows");
-                assert!(nothing.is_empty());
+                let tree = Label::TOPICS.load_tree(&mut conn, 4).expect("query");
+                let tree = tree.expect("node 4");
+                assert_eq!((tree.id, tree.parent_id), (4, None));
+                assert_eq!(tree.name, "d");
+                assert_eq!(tree.children[0].name, "e");
+                let hidden = Label::TOPICS.load_tree(&mut conn, 2).expect("query");
+                assert!(hidden.is_none());
+            }
+
+            #[rstest]
+            fn a_forest_holds_every_visible_tree() {
+                let mut conn = conn();
+                Label::TOPICS.reparent(&mut conn, 5, None).expect("move");
+                let forest = Label::TOPICS.load_forest(&mut conn).expect("forest");
+                let roots: Vec<&str> = forest.iter().map(|tree| tree.name.as_str()).collect();
+                assert_eq!(roots, vec!["a", "e"]);
+                assert_eq!(forest[0].children.len(), 1, "the deleted child is left out");
+                let rings = Ring::load_forest(&mut conn).expect("forest");
+                assert_eq!(rings.len(), 1, "rows in a cycle hang under no root");
             }
 
             #[rstest]
@@ -137,8 +150,8 @@ macro_rules! persistence_tests {
                 assert!(load.to_string().contains("max_depth = 5"), "{load}");
                 let up = Ring::load_ancestors(&mut conn, 1).expect_err("cycle");
                 assert!(matches!(up, PersistError::DepthLimit { .. }));
-                let forest = Ring::load_forest(&mut conn, 1).expect_err("cycle");
-                assert!(matches!(forest, PersistError::DepthLimit { .. }));
+                let tree = Ring::load_tree(&mut conn, 1).expect_err("cycle");
+                assert!(matches!(tree, PersistError::DepthLimit { .. }));
                 let moved = Ring::reparent(&mut conn, 3, Some(1)).expect_err("cycle above 1");
                 assert!(matches!(moved, PersistError::DepthLimit { .. }));
             }

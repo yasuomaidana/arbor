@@ -4,7 +4,7 @@ use std::fmt::{self, Debug};
 use std::hash::Hash;
 use std::marker::PhantomData;
 
-use arbor_tree::{ArborNode, TreeNode};
+use arbor_tree::{ArborNode, Tree};
 use diesel::sql_types::{Nullable, SingleValue, SqlType, is_nullable};
 use diesel::{Column, Expression};
 
@@ -102,13 +102,22 @@ pub trait ArborTable: ArborNode {
         Self::HIERARCHY.load_ancestors(conn, start)
     }
 
-    /// See [`TableHierarchy::load_forest`].
-    fn load_forest<C>(conn: &mut C, start: Self::Id) -> PersistResult<Vec<TreeNode<Self::Id, Self>>>
+    /// See [`TableHierarchy::load_tree`].
+    fn load_tree<C>(conn: &mut C, start: Self::Id) -> PersistResult<Option<Tree<Self>>>
     where
         C: TableConnection<Self>,
         Self::Id: Eq + Hash + Debug + ToString,
     {
-        Self::HIERARCHY.load_forest(conn, start)
+        Self::HIERARCHY.load_tree(conn, start)
+    }
+
+    /// See [`TableHierarchy::load_forest`].
+    fn load_forest<C>(conn: &mut C) -> PersistResult<Vec<Tree<Self>>>
+    where
+        C: TableConnection<Self>,
+        Self::Id: Eq + Hash + Debug + ToString,
+    {
+        Self::HIERARCHY.load_forest(conn)
     }
 
     /// See [`TableHierarchy::reparent`].

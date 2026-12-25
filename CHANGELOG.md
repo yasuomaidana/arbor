@@ -9,14 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `arbor-tree`: the `ArborNode` trait, which builds forests of a caller's own struct, and the `derive` feature with `#[derive(ArborNode)]`.
 - `arbor-diesel`: the `ArborTable` trait and `TableHierarchy`, which know the key type of a table, and the `derive` feature with `#[derive(ArborTable)]`.
-- `arbor-diesel`: `load_subtree`, `load_ancestors` and `load_forest` load whole rows in one query, and `reparent` moves a node without creating a cycle.
+- `arbor-diesel`: `load_tree` and `load_forest` return your structs as nested trees, `load_subtree` and `load_ancestors` as lists, each from one query. `reparent` moves a node without creating a cycle, also when moves run concurrently.
+- `arbor-tree`: the `ArborNode` trait and `Tree<T>`, a tree of a caller's own struct whose fields are read directly, and the `derive` feature with `#[derive(ArborNode)]`.
 - `arbor-derive`: new crate with the derive macros.
 
-### Removed
+### Changed
 
-- `arbor-diesel`: the `libsql` feature and the `diesel_libsql` re-export. libSQL still works: add `diesel-libsql` with its `cte-ext` feature to your own manifest. Without the git dependency the crate can be published on crates.io.
+- `arbor-diesel`: the crate can be published on crates.io. The published version leaves out the `libsql` feature, which needs a git dependency; the repository keeps it.
 
 ## [0.1.1] - 2026-12-25
 

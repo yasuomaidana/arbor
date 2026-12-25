@@ -8,7 +8,7 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 
 | Crate | Description | Dependencies |
 |---|---|---|
-| [`arbor-tree`](crates/arbor-tree) | Database-free in-memory forests (`FlatNode`, `TreeNode`), cycle guards (`would_create_cycle`), pre/post-order iterators, generic bottom-up rollups (`rollup`, `sum_rollup`, `checked_sum_rollup`), rollups per node and key (`keyed_rollup`), downward attribute inheritance (`inherit_by`), multi-axis rank resolution (`resolve_by_rank`), and forests of your own structs (`ArborNode`). | `serde`, `thiserror`, optional `ts-rs` |
+| [`arbor-tree`](crates/arbor-tree) | Database-free in-memory forests (`FlatNode`, `TreeNode`), cycle guards (`would_create_cycle`), pre/post-order iterators, generic bottom-up rollups (`rollup`, `sum_rollup`, `checked_sum_rollup`), rollups per node and key (`keyed_rollup`), downward attribute inheritance (`inherit_by`), multi-axis rank resolution (`resolve_by_rank`), and trees of your own structs (`ArborNode`, `Tree<T>`). | `serde`, `thiserror`, optional `ts-rs` |
 | [`arbor-derive`](crates/arbor-derive) | The derive macros behind the `derive` features. Use it through `arbor-tree` and `arbor-diesel`. | `syn`, `quote`, `proc-macro2` |
 | [`arbor-diesel`](crates/arbor-diesel) | Typed `WITH RECURSIVE` descendant and ancestor traversals (`Hierarchy`, `ArborTable`), loading of whole rows and safe moves on Diesel, built on `diesel-cte-ext`. | `arbor-tree`, `diesel`, `diesel-cte-ext` |
 
@@ -21,6 +21,7 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 | `arbor-diesel` | `derive` | No | `#[derive(ArborTable)]`; also enables `arbor-tree/derive` |
 | `arbor-diesel` | `sqlite` | No | Recursive CTE execution on `diesel::sqlite::Sqlite` |
 | `arbor-diesel` | `postgres` | No | Recursive CTE execution on `diesel::pg::Pg` |
+| `arbor-diesel` | `libsql` | No | Recursive CTE execution on `diesel_libsql::LibSql`. Only from git: crates.io releases leave it out |
 
 ## Quick Start
 
@@ -34,7 +35,7 @@ arbor-diesel = { version = "0.2", features = ["derive", "sqlite"] }
 
 ```rust
 use arbor_diesel::ArborTable;
-use arbor_tree::ArborNode;
+use arbor_tree::{ArborNode, Tree};
 use diesel::prelude::*;
 
 diesel::table! {
@@ -57,13 +58,20 @@ struct Category {
     items: i64,
 }
 
-fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistError> {
-    // One recursive query, whole rows, and a tree to work with.
-    let forest = Category::CATALOG.load_forest(conn, "electronics".to_string())?;
-    let total = forest.first().and_then(|root| root.checked_sum_rollup(&|c| c.items));
-    println!("items: {total:?}");
+// `Tree<Category>` reads the struct's fields directly and holds the nested trees in `children`.
+fn print(tree: &Tree<Category>) {
+    println!("{}{}: {} items", "  ".repeat(tree.depth), tree.id, tree.items);
+    tree.children.iter().for_each(print);
+}
 
-    // Rejected if `laptops` is above `computers`.
+fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistError> {
+    // One recursive query, nested structs. `load_forest(conn)` loads every tree instead.
+    if let Some(tree) = Category::CATALOG.load_tree(conn, "electronics".to_string())? {
+        print(&tree);
+        println!("total: {:?}", tree.checked_sum_rollup(&|c| c.items));
+    }
+
+    // Rejected if `laptops` is above `computers`, also when another move runs at the same time.
     Category::CATALOG.reparent(conn, "laptops".to_string(), Some("computers".to_string()))
 }
 ```
@@ -120,8 +128,8 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 | Capability | Status | Notes |
 |---|---|---|
 | Derive macros (`ArborNode`, `ArborTable`) | **Implemented** | Typed hierarchies from the Diesel schema; several per table |
-| Loading whole rows (`load_subtree`, `load_ancestors`, `load_forest`) | **Implemented** | One query; an error instead of a truncated tree |
-| Moving a node (`reparent`) | **Implemented** | One transaction with a cycle check. Concurrent moves on PostgreSQL need serializable isolation |
+| Nested trees of your structs (`load_tree`, `load_forest`) and lists (`load_subtree`, `load_ancestors`) | **Implemented** | One query; an error instead of a truncated tree |
+| Moving a node (`reparent`) | **Implemented** | One transaction with a cycle check, safe with concurrent moves |
 | Adjacency-list forest construction & cycle detection (`FlatNode`, `TreeNode::build_forest`) | **Implemented** | Rejects self-parents, missing parents, and attached or detached cycles |
 | Pre-order & post-order pull iterators (`PreOrderIter`, `PostOrderIter`) | **Implemented** | Zero-allocation borrowing iterators |
 | Re-parenting cycle guard (`would_create_cycle`, `creates_cycle`) | **Implemented** | Available both in memory and over SQL ancestor query results |
@@ -129,10 +137,9 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 | Keyed rollups (`keyed_rollup`, `checked_sum_keyed_rollup`) | **Implemented** | Totals per node and per key in one pass, with a caller-supplied checked combine operation |
 | Downward attribute inheritance & multi-axis precedence (`inherit_by`, `resolve_by_rank`) | **Implemented** | Deterministic resolution by `(axis_rank ASC, depth ASC, specificity DESC)` |
 | Typed `WITH RECURSIVE` SQL traversals (`Hierarchy::descendants`, `Hierarchy::ancestors`) | **Implemented** | Supports discriminator scope, scope key or global visibility, active flag, soft-delete, max depth, and max breadth |
-| SQLite & libSQL recursive CTE integration tests | **Implemented** | Tested in isolated binaries (`sql_sqlite`, and `sql_libsql` in `arbor-libsql-tests`) |
-| PostgreSQL recursive CTE support | **Implemented** | Compile-checked against `diesel::pg::Pg` |
-| libSQL without a git dependency | **Planned** | libSQL works today with the `diesel-libsql` fork in your own manifest; waiting for an upstream release with `cte-ext` |
-| Live PostgreSQL integration test harness | **Planned** | Currently compile-checked; runtime execution covers SQLite and libSQL |
+| SQLite & libSQL recursive CTE integration tests | **Implemented** | Tested in isolated binaries (`sql_sqlite`, `sql_libsql`) |
+| PostgreSQL recursive CTE support | **Implemented** | Integration-tested (`sql_postgres`) |
+| `libsql` feature on crates.io | **Planned** | Waiting for a `diesel-libsql` release with `cte-ext`. Until then use the feature from git, or add the fork to your own manifest |
 
 ## Documentation
 
