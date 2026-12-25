@@ -1,15 +1,17 @@
 //! Loads whole rows of a hierarchy and moves nodes within it.
 
+#[cfg(feature = "postgres")]
+use std::any::TypeId;
 use std::fmt::Debug;
 use std::hash::Hash;
 
-use arbor_tree::{ArborNode, FlatNode, TreeError, TreeNode};
+use arbor_tree::{ArborNode, FlatNode, Tree, TreeError, TreeNode};
 use diesel::connection::Connection;
 use diesel::query_builder::{QueryFragment, QueryId};
 use diesel::query_dsl::methods::LoadQuery;
 use diesel::{QueryResult, RunQueryDsl, Selectable};
 
-use crate::sql::rows::{RowTraversal, SetParent, traverse_rows};
+use crate::sql::rows::{IsRepeatableRead, LockMoves, RowTraversal, SetParent, traverse_rows};
 use crate::sql::{Direction, Hierarchy, TraversalBackend, creates_cycle};
 use crate::table::{ArborTable, TableHierarchy, TableTraversal};
 
@@ -35,6 +37,10 @@ pub enum PersistError {
         /// The limit of the hierarchy.
         max_depth: i32,
     },
+    /// The move was requested in a PostgreSQL `REPEATABLE READ` transaction, which cannot see a
+    /// concurrent move and so cannot rule out a cycle.
+    #[error("a move needs READ COMMITTED or SERIALIZABLE isolation, not REPEATABLE READ")]
+    RepeatableRead,
 }
 
 /// The result of loading or changing a hierarchy.
@@ -49,7 +55,7 @@ pub trait TableConnection<T: ArborTable>: Connection {
     fn arbor_rows(
         &mut self,
         hierarchy: Hierarchy,
-        start: T::Id,
+        start: Option<T::Id>,
         direction: Direction,
     ) -> QueryResult<Vec<(T, i32)>>;
 
@@ -68,6 +74,9 @@ pub trait TableConnection<T: ArborTable>: Connection {
         node: T::Id,
         parent: Option<T::Id>,
     ) -> QueryResult<usize>;
+
+    #[doc(hidden)]
+    fn arbor_lock_moves(&mut self, table: &'static str) -> PersistResult<()>;
 }
 
 /// The `(id, parent_id, depth)` row of a node.
@@ -83,7 +92,7 @@ type Rows<DB, T> = RowTraversal<
 impl<C, T> TableConnection<T> for C
 where
     C: Connection,
-    C::Backend: TraversalBackend<T::KeySqlType, T::Id>,
+    C::Backend: TraversalBackend<T::KeySqlType, T::Id> + 'static,
     T: ArborTable + Selectable<C::Backend>,
     crate::sql::Seed<T::KeySqlType, T::Id>: QueryFragment<C::Backend>,
     crate::sql::Step<T::KeySqlType>: QueryFragment<C::Backend>,
@@ -91,11 +100,12 @@ where
     Rows<C::Backend, T>: for<'q> LoadQuery<'q, C, (T, i32)>,
     TableTraversal<C::Backend, T>: for<'q> LoadQuery<'q, C, Link<T>>,
     SetParent<T::KeySqlType, T::Id>: QueryFragment<C::Backend> + QueryId,
+    LockMoves: QueryFragment<C::Backend>,
 {
     fn arbor_rows(
         &mut self,
         hierarchy: Hierarchy,
-        start: T::Id,
+        start: Option<T::Id>,
         direction: Direction,
     ) -> QueryResult<Vec<(T, i32)>> {
         let query: Rows<C::Backend, T> =
@@ -121,6 +131,29 @@ where
     ) -> QueryResult<usize> {
         let update = SetParent::<T::KeySqlType, T::Id>::new(hierarchy, node, parent);
         self.execute_returning_count(&update)
+    }
+
+    fn arbor_lock_moves(&mut self, table: &'static str) -> PersistResult<()> {
+        if !is_postgres::<C::Backend>() {
+            return Ok(());
+        }
+        if self.execute_returning_count(&IsRepeatableRead)? > 0 {
+            return Err(PersistError::RepeatableRead);
+        }
+        self.execute_returning_count(&LockMoves { table })?;
+        Ok(())
+    }
+}
+
+/// SQLite and libSQL let one transaction write at a time, so only PostgreSQL needs the lock.
+fn is_postgres<DB: 'static>() -> bool {
+    #[cfg(feature = "postgres")]
+    {
+        TypeId::of::<DB>() == TypeId::of::<diesel::pg::Pg>()
+    }
+    #[cfg(not(feature = "postgres"))]
+    {
+        false
     }
 }
 
@@ -148,12 +181,10 @@ impl<T: ArborTable> TableHierarchy<T> {
         self.load_rows(conn, start, Direction::Ancestors)
     }
 
-    /// The subtree of `start` as a forest with `start` as its root. Empty when it is not visible.
-    pub fn load_forest<C>(
-        self,
-        conn: &mut C,
-        start: T::Id,
-    ) -> PersistResult<Vec<TreeNode<T::Id, T>>>
+    /// The node `start` with its whole subtree nested under it, or `None` when it is not visible.
+    ///
+    /// Every node reads the struct's fields directly: `tree.name`, `tree.children[0].name`.
+    pub fn load_tree<C>(self, conn: &mut C, start: T::Id) -> PersistResult<Option<Tree<T>>>
     where
         C: TableConnection<T>,
         T::Id: Eq + Hash + Debug + ToString,
@@ -164,7 +195,19 @@ impl<T: ArborTable> TableHierarchy<T> {
             // Its parent is outside the subtree.
             root.parent_id = None;
         }
-        Ok(TreeNode::build_forest(nodes)?)
+        Ok(TreeNode::build_forest(nodes)?.pop())
+    }
+
+    /// Every tree of the hierarchy: each visible node without a parent, with its subtree.
+    ///
+    /// Nodes under a hidden parent are not reached, and neither are rows that form a cycle.
+    pub fn load_forest<C>(self, conn: &mut C) -> PersistResult<Vec<Tree<T>>>
+    where
+        C: TableConnection<T>,
+        T::Id: Eq + Hash + Debug + ToString,
+    {
+        let rows = self.load_rows(conn, None, Direction::Descendants)?;
+        Ok(T::build_forest(rows)?)
     }
 
     /// Moves `node` under `new_parent`, or makes it a root, in one transaction.
@@ -172,9 +215,11 @@ impl<T: ArborTable> TableHierarchy<T> {
     /// Both nodes must be visible through the hierarchy's filters. The cycle check follows the
     /// stored parents even through rows that the filters hide. Only the parent column changes.
     ///
-    /// Two concurrent moves can each pass the check and together form a cycle when the database
-    /// lets their transactions overlap, as PostgreSQL does by default. Run concurrent moves in
-    /// serializable transactions.
+    /// Concurrent moves cannot form a cycle together. SQLite and libSQL let one transaction write at
+    /// a time. On PostgreSQL (feature `postgres`), moves within one table wait for each other with an
+    /// advisory lock that ends with the transaction. A `REPEATABLE READ` transaction could not see
+    /// the move it waited for, so it gets [`PersistError::RepeatableRead`]. An `UPDATE` of the parent
+    /// column that does not go through this function is not covered.
     pub fn reparent<C>(
         self,
         conn: &mut C,
@@ -198,11 +243,11 @@ impl<T: ArborTable> TableHierarchy<T> {
     fn load_rows<C: TableConnection<T>>(
         self,
         conn: &mut C,
-        start: T::Id,
+        start: impl Into<Option<T::Id>>,
         direction: Direction,
     ) -> PersistResult<Vec<T>> {
         let hierarchy = self.hierarchy();
-        let rows = conn.arbor_rows(one_level_deeper(hierarchy), start, direction)?;
+        let rows = conn.arbor_rows(one_level_deeper(hierarchy), start.into(), direction)?;
         check_depth(hierarchy, rows.iter().map(|(_, depth)| *depth))?;
         Ok(rows.into_iter().map(|(row, _)| row).collect())
     }
@@ -227,6 +272,8 @@ impl<T: ArborTable> TableHierarchy<T> {
         C: TableConnection<T>,
         T::Id: PartialEq + ToString,
     {
+        // Before any read: what follows must see the moves that finished while this one waited.
+        conn.arbor_lock_moves(self.hierarchy().table)?;
         self.require_visible(conn, parent)?;
         let stored = without_visibility(self.hierarchy());
         let ancestors = conn.arbor_links(

@@ -17,12 +17,20 @@ arbor-tree = { workspace = true }
 diesel = { workspace = true }
 diesel-cte-ext = { workspace = true }
 thiserror = { workspace = true }
+# crates.io takes no git dependencies: scripts/publish.sh leaves out the marked lines.
+# publish:skip-begin
+# Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
+diesel-libsql = { workspace = true, features = ["cte-ext"], optional = true }
+# publish:skip-end
 
 [features]
 default = []
 derive = ["dep:arbor-derive", "arbor-tree/derive"]
 sqlite = ["diesel/sqlite", "diesel-cte-ext/sqlite"]
 postgres = ["diesel/postgres", "diesel-cte-ext/postgres"]
+# publish:skip-begin
+libsql = ["dep:diesel-libsql"]
+# publish:skip-end
 
 [dev-dependencies]
 rstest = { workspace = true }

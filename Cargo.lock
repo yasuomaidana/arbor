@@ -73,20 +73,10 @@ dependencies = [
  "arbor-tree",
  "diesel",
  "diesel-cte-ext",
+ "diesel-libsql",
  "libsqlite3-sys",
  "rstest",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "arbor-libsql-tests"
-version = "0.1.1"
-dependencies = [
- "arbor-diesel",
- "arbor-tree",
- "diesel",
- "diesel-libsql",
- "rstest",
 ]
 
 [[package]]

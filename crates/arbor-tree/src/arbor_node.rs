@@ -6,6 +6,31 @@ use std::hash::Hash;
 use crate::error::TreeError;
 use crate::node::{FlatNode, TreeNode};
 
+/// A tree of the caller's own struct: a [`TreeNode`] whose id type comes from `T`.
+///
+/// The struct's fields are read directly, and `children` holds the nested trees:
+///
+/// ```
+/// # #[cfg(feature = "derive")] {
+/// use arbor_tree::{ArborNode, Tree};
+///
+/// #[derive(ArborNode)]
+/// struct Folder { id: u32, parent_id: Option<u32>, name: &'static str }
+///
+/// fn outline(tree: &Tree<Folder>) -> String {
+///     let inner: Vec<String> = tree.children.iter().map(outline).collect();
+///     format!("{}({})", tree.name, inner.join(" "))
+/// }
+///
+/// let forest = Folder::build_forest([
+///     Folder { id: 1, parent_id: None, name: "home" },
+///     Folder { id: 2, parent_id: Some(1), name: "docs" },
+/// ]).unwrap();
+/// assert_eq!(outline(&forest[0]), "home(docs())");
+/// # }
+/// ```
+pub type Tree<T> = TreeNode<<T as ArborNode>::Id, T>;
+
 /// A type that knows its own id and its parent's id.
 ///
 /// With the `derive` feature, `#[derive(ArborNode)]` implements it:
@@ -62,9 +87,7 @@ pub trait ArborNode: Sized {
     }
 
     /// Builds a validated forest whose nodes carry the values, like [`TreeNode::build_forest`].
-    fn build_forest(
-        nodes: impl IntoIterator<Item = Self>,
-    ) -> Result<Vec<TreeNode<Self::Id, Self>>, TreeError>
+    fn build_forest(nodes: impl IntoIterator<Item = Self>) -> Result<Vec<Tree<Self>>, TreeError>
     where
         Self::Id: Eq + Hash + Debug + ToString,
     {

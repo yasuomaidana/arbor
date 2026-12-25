@@ -41,7 +41,7 @@ WITH RECURSIVE "arbor_tree" ("node_id", "parent_id", "depth") AS (
       FROM "category_nodes" t INNER JOIN "arbor_tree" c ON t."parent_id" = c."node_id"
      WHERE c."depth" < ? AND t."domain" = ? AND t."deleted_at" IS NULL
 )
-SELECT "node_id", "parent_id", "depth" FROM "arbor_tree" ORDER BY "depth"
+SELECT "node_id", "parent_id", "depth" FROM "arbor_tree" ORDER BY "depth", "node_id"
 ```
 
 Calling `ancestors::<DB, ST, K>(start)` differs only in the recursive join condition: `ON t."id" = c."parent_id"`. Both queries load as `Vec<(K, Option<K>, i32)>`, where `ST` is the key's Diesel SQL type (such as `diesel::sql_types::Text`) and `K` is the corresponding Rust key type.
@@ -60,7 +60,7 @@ Database schemas should also enforce `CHECK (parent_id <> id)` and `ON DELETE RE
 | Feature | Backend Type | Status |
 |---|---|---|
 | `sqlite` | `diesel::sqlite::Sqlite` | Integration-tested (`tests/sql_sqlite.rs`) |
-| none | `diesel_libsql::LibSql` | Integration-tested (`crates/arbor-libsql-tests`); needs `diesel-libsql` with `cte-ext` in your manifest |
-| `postgres` | `diesel::pg::Pg` | Compile-checked (uses identical standard SQL) |
+| `libsql` (git only) | `diesel_libsql::LibSql` | Integration-tested (`tests/sql_libsql.rs`); with crates.io releases, add `diesel-libsql` with `cte-ext` to your manifest |
+| `postgres` | `diesel::pg::Pg` | Integration-tested (`tests/sql_postgres.rs`, needs `ARBOR_TEST_POSTGRES_URL`) |
 
 Plain `diesel::sqlite` and `diesel_libsql` connections link against the same `sqlite3_*` symbol namespace and must not be opened in the same OS process; integration tests isolate each backend in its own test binary.

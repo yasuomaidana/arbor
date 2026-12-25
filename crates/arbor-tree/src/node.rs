@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 use std::hash::Hash;
 use std::iter::Sum;
-use std::ops::Add;
+use std::ops::{Add, Deref};
 #[cfg(feature = "to-typescript")]
 use ts_rs::TS;
 
@@ -54,6 +54,19 @@ pub struct TreeNode<ID, T> {
     pub data: T,
     pub depth: usize,
     pub children: Vec<TreeNode<ID, T>>,
+}
+
+/// Reads the fields and methods of `data` directly: `node.name` instead of `node.data.name`.
+///
+/// The node's own fields win when both have the same name. For a type that implements
+/// [`ArborNode`](crate::ArborNode), `id` and `parent_id` hold the same values either way, except
+/// that the root of a loaded subtree has no parent.
+impl<ID, T> Deref for TreeNode<ID, T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.data
+    }
 }
 
 impl<ID, T> TreeNode<ID, T>
