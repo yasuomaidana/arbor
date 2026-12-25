@@ -4,6 +4,8 @@
 
 A caller that stores a tree in a table repeats itself: a struct, a `Hierarchy` constant with the same column names as strings, a conversion to `FlatNode`, and queries that load the rows. This document specifies two derives that produce these from the struct, in the style of Diesel's own derives.
 
+**Status:** implemented since version 0.2.0.
+
 ## 2. Requirements
 
 | ID | Crate | Requirement |

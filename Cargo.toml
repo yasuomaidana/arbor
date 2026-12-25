@@ -14,7 +14,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 authors = ["Yasuo I. Maidana P."]
@@ -22,9 +22,9 @@ repository = "https://github.com/yasuomaidana/arbor"
 
 [workspace.dependencies]
 # Exact: the generated code calls into the arbor-tree and arbor-diesel of the same release.
-arbor-derive = { path = "crates/arbor-derive", version = "=0.1.1" }
-arbor-diesel = { path = "crates/arbor-diesel", version = "0.1.1" }
-arbor-tree = { path = "crates/arbor-tree", version = "0.1.1" }
+arbor-derive = { path = "crates/arbor-derive", version = "=0.2.0" }
+arbor-diesel = { path = "crates/arbor-diesel", version = "0.2.0" }
+arbor-tree = { path = "crates/arbor-tree", version = "0.2.0" }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
 ts-rs = "12.0"

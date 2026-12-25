@@ -57,7 +57,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "arbor-derive"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -67,7 +67,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-diesel"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "arbor-derive",
  "arbor-tree",
@@ -80,7 +80,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-libsql-tests"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "arbor-diesel",
  "arbor-tree",
@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-tree"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "arbor-derive",
  "proptest",

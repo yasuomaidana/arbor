@@ -28,6 +28,8 @@ const CATALOG: Hierarchy = Hierarchy::new("category_nodes", "id", "parent_id")
     .max_breadth(100);
 ```
 
+`#[derive(ArborTable)]` builds the same value from a Diesel struct: see [Derive Macros](02_derive_macros.md).
+
 ## 2. Generated SQL Structure
 
 Calling `descendants::<DB, ST, K>(start)` emits backend-quoted identifiers and bound parameters (`?` or `$n`):

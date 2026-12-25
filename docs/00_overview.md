@@ -1,9 +1,10 @@
 # Architecture & Design Overview
 
-`arbor` provides general-purpose, application-agnostic acyclic tree structures and recursive SQL traversal queries for Rust. It is split into two focused crates so that in-memory tree algorithms can be used without pulling in database dependencies:
+`arbor` provides general-purpose, application-agnostic acyclic tree structures and recursive SQL traversal queries for Rust. It is split into focused crates so that in-memory tree algorithms can be used without pulling in database dependencies:
 
 1. [`arbor-tree`](../crates/arbor-tree): Database-free in-memory forest construction, cycle detection, pre-order and post-order iterators, generic bottom-up rollups, downward attribute inheritance, and multi-axis rank resolution.
-2. [`arbor-diesel`](../crates/arbor-diesel): Typed `WITH RECURSIVE` descendant and ancestor Common Table Expression (CTE) queries for adjacency-list tables on Diesel (`sqlite`, `postgres`, and `libsql`), built on [`diesel-cte-ext`](https://crates.io/crates/diesel-cte-ext).
+2. [`arbor-diesel`](../crates/arbor-diesel): Typed `WITH RECURSIVE` descendant and ancestor Common Table Expression (CTE) queries for adjacency-list tables on Diesel (SQLite, PostgreSQL, and libSQL), built on [`diesel-cte-ext`](https://crates.io/crates/diesel-cte-ext).
+3. [`arbor-derive`](../crates/arbor-derive): The macros behind the `derive` features of both crates.
 
 ---
 
@@ -44,4 +45,4 @@ Recursive CTE queries load an entire subtree or ancestor chain in a single round
 - [Recursive CTE Traversals (`arbor-diesel`)](cte_hierarchies.md)
 - [Forest Rollups and Attribute Inheritance (`arbor-tree`)](tree_aggregation.md)
 - [Roll-up extensions: keyed roll-ups and effective-dated membership](01_rollup_extensions.md) (keyed roll-ups implemented, the rest in draft)
-- [Derive macros](02_derive_macros.md) (specification of 0.2.0)
+- [Derive macros](02_derive_macros.md)

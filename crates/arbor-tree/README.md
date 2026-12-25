@@ -15,6 +15,24 @@ Database-free acyclic trees and forest algorithms for Rust. `arbor-tree` operate
 | **Your own structs** | `ArborNode`: `into_flat_node` and `build_forest` on a struct that knows its id and parent | always; `#[derive(ArborNode)]` with `derive` |
 | **TypeScript bindings** | `ts-rs` derives on `FlatNode`, `TreeNode`, and `TreeError` | `to-typescript` |
 
+## Your Own Structs
+
+With the `derive` feature a struct becomes a node; its fields stay available in every rollup:
+
+```rust
+use arbor_tree::ArborNode;
+
+#[derive(ArborNode)]
+struct Folder { id: u32, parent_id: Option<u32>, bytes: u64 }
+
+let forest = Folder::build_forest([
+    Folder { id: 1, parent_id: None, bytes: 10 },
+    Folder { id: 2, parent_id: Some(1), bytes: 32 },
+])?;
+assert_eq!(forest[0].checked_sum_rollup(&|folder| folder.bytes), Some(42));
+# Ok::<(), arbor_tree::TreeError>(())
+```
+
 ## Quick Example
 
 ```rust
