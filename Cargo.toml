@@ -3,12 +3,6 @@ resolver = "3"
 members = [
     "crates/arbor-tree",
     "crates/arbor-diesel",
-    "crates/arbor-libsql-tests",
-]
-# The libSQL tests need a git dependency and do not build on Windows: name that crate with `-p` to run them.
-default-members = [
-    "crates/arbor-tree",
-    "crates/arbor-diesel",
 ]
 
 [workspace.package]
@@ -19,7 +13,6 @@ authors = ["Yasuo I. Maidana P."]
 repository = "https://github.com/yasuomaidana/arbor"
 
 [workspace.dependencies]
-arbor-diesel = { path = "crates/arbor-diesel", version = "0.1.1" }
 arbor-tree = { path = "crates/arbor-tree", version = "0.1.1" }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
@@ -28,5 +21,7 @@ rstest = "0.28"
 proptest = { version = "1", default-features = false, features = ["std"] }
 diesel = { version = "2.3", default-features = false }
 diesel-cte-ext = { version = "0.3", default-features = false }
+# publish:skip-begin
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
 diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", default-features = false }
+# publish:skip-end
