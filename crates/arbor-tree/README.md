@@ -10,13 +10,14 @@ Database-free acyclic trees and forest algorithms for Rust. `arbor-tree` operate
 | **Iterators** | `PreOrderIter` (`pre_order_iter`), `PostOrderIter` (`post_order_iter`) | always |
 | **Cycle guard** | `would_create_cycle(pairs, node_id, new_parent_id)` before a re-parenting mutation | always |
 | **Rollups** | `rollup` (generic bottom-up fold), `sum_rollup` (generic over `Add + Sum`), `checked_sum_rollup` (generic over `CheckedAdd`, returns `None` on overflow) | always |
+| **Keyed rollups** | `keyed_rollup(forest, pairs, combine)` and `checked_sum_keyed_rollup(forest, pairs)`: subtree totals per node and per key (`KeyedRollupError` names the node and key on overflow) | always |
 | **Inheritance & Precedence** | `inherit_by(forest, attrs)` and `resolve_by_rank(candidates)` (`RankedCandidate`) | always |
 | **TypeScript bindings** | `ts-rs` derives on `FlatNode`, `TreeNode`, and `TreeError` | `to-typescript` |
 
 ## Quick Example
 
 ```rust
-use arbor_tree::{FlatNode, TreeNode, inherit_by, would_create_cycle};
+use arbor_tree::{FlatNode, TreeNode, checked_sum_keyed_rollup, would_create_cycle};
 
 let flat = vec![
     FlatNode { id: "root", parent_id: None, data: 10_i64 },
@@ -28,7 +29,12 @@ let forest = TreeNode::build_forest(flat)?;
 assert_eq!(forest[0].sum_rollup(&|v| *v), 50);
 assert_eq!(forest[0].checked_sum_rollup(&|v| *v), Some(50));
 
+// Totals per node and per key, here split into even and odd values.
+let by_parity = checked_sum_keyed_rollup(&forest, |v| [(v % 2 == 0, *v)])?;
+assert_eq!(by_parity["root"][&true], 10);
+assert_eq!(by_parity["root"][&false], 40);
+
 let pairs = vec![("root", None), ("child_a", Some("root"))];
 assert!(would_create_cycle(&pairs, &"root", &Some("child_a")));
-# Ok::<(), arbor_tree::TreeError>(())
+# Ok::<(), Box<dyn std::error::Error>>(())
 ```

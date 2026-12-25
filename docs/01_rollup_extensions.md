@@ -2,31 +2,47 @@
 
 ## 1. Purpose
 
-This document specifies two additions to `arbor-tree` for callers that aggregate values over hierarchies: roll-ups keyed by several dimensions at once, and tree membership that changes over time. No tickets exist yet.
+This document specifies two additions to `arbor-tree` for callers that aggregate values over hierarchies: roll-ups keyed by several dimensions at once, and tree membership that changes over time. `ROLL-1` is implemented; `ROLL-2` and `ROLL-3` are drafts.
 
-## 2. Assessment of the Current Implementation
+## 2. Assessment Before These Extensions
 
-1. Bottom-up roll-ups aggregate one value per node. A consumer that needs totals per node *and* per one or more independent keys (for example per category and per time bucket) must run one roll-up per key combination.
+1. Bottom-up roll-ups aggregate one value per node. A consumer that needs totals per node *and* per one or more independent keys (for example per category and per time bucket) must run one roll-up per key combination. `ROLL-1` removes this limit.
 2. A node has one parent. Moving a node rewrites the tree, so a report "as of" an earlier date cannot be produced from the same forest.
 
 ## 3. Requirements
 
-| ID | Priority | Crate | Requirement |
-|---|---|---|---|
-| `ROLL-1` | medium | `arbor-tree` | Keyed roll-up: aggregate `(key, value)` pairs bottom-up, producing per node a map from key to aggregate |
-| `ROLL-2` | medium | `arbor-tree` | Effective-dated parent links and `forest_as_of(date)` |
-| `ROLL-3` | low | `arbor-diesel` | Recursive query variant filtering links by an effective date |
+| ID | Priority | Crate | Status | Requirement |
+|---|---|---|---|---|
+| `ROLL-1` | medium | `arbor-tree` | implemented | Keyed roll-up: aggregate `(key, value)` pairs bottom-up, producing per node a map from key to aggregate |
+| `ROLL-2` | medium | `arbor-tree` | draft | Effective-dated parent links and `forest_as_of(date)` |
+| `ROLL-3` | low | `arbor-diesel` | draft | Recursive query variant filtering links by an effective date |
 
 ## 4. Specifications
 
 ### ROLL-1: Keyed roll-up
 
+**Status:** implemented in `arbor-tree` (module `keyed`), not released yet.
+
 **Request:** A roll-up taking, per node, an iterator of `(K, V)` where `K: Ord` and `V` is combined by a caller-supplied checked operation, returning for each node the combined values of its subtree per key.
 
 **Acceptance criteria:**
-- For each key, the root's value equals the combination of all leaves' values for that key.
+- For each key, the root's value equals the combination of all values for that key in the tree.
 - Results equal those of running the existing single-value roll-up once per key.
 - Overflow in the combine operation is returned as an error, not a panic.
+
+**API:**
+
+| Item | Purpose |
+|---|---|
+| `keyed_rollup(&forest, pairs, combine)` | `pairs: Fn(&T) -> impl IntoIterator<Item = (K, V)>`, `combine: Fn(V, V) -> Option<V>`; returns `Result<BTreeMap<ID, BTreeMap<K, V>>, KeyedRollupError<ID, K>>` |
+| `checked_sum_keyed_rollup(&forest, pairs)` | The same with `CheckedAdd::checked_add` as the combine operation |
+| `KeyedRollupError { node_id, key }` | The first node, in post-order, and the key where `combine` returned `None` |
+
+**Decisions:**
+- Every node has an entry. It is empty when the subtree has no pairs, and a key that does not occur in the subtree is absent instead of zero, because a generic `V` has no zero.
+- Combine order per node and key: the node's own values in iterator order, then each child's total in child order, with the accumulator on the left. `checked_sum_rollup` uses the same order, so both overflow on the same inputs. An intermediate overflow is an error even if later values would bring the total back into range.
+- `KeyedRollupError` is a separate type. `TreeError` is not `#[non_exhaustive]`, so a new variant would be a breaking change.
+- The traversal is iterative, so tree depth does not consume call stack. Time is `O(N log N + (P + E) log K)` for `N` nodes, `P` input pairs, `E` result entries and `K` distinct keys.
 
 ### ROLL-2: Effective-dated membership
 

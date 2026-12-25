@@ -8,14 +8,17 @@
 //! 2. **Cycle guards** ([`would_create_cycle`]) for re-parenting checks before a write.
 //! 3. **Rollups** ([`TreeNode::rollup`], [`TreeNode::sum_rollup`],
 //!    [`TreeNode::checked_sum_rollup`]): generic bottom-up folds and numeric subtree sums.
+//!    [`keyed_rollup`] and [`checked_sum_keyed_rollup`] do the same per node *and* per key.
 //! 4. **Inheritance & Precedence** ([`inherit_by`], [`resolve_by_rank`]): the attributes each node
 //!    inherits from its ancestors, and multi-axis winning attribute resolution by rank, depth, and
 //!    specificity.
 
 pub mod error;
 pub mod inherit;
+pub mod keyed;
 pub mod node;
 
 pub use error::TreeError;
 pub use inherit::{RankedCandidate, inherit_by, resolve_by_rank};
+pub use keyed::{KeyedRollupError, checked_sum_keyed_rollup, keyed_rollup};
 pub use node::{CheckedAdd, FlatNode, PostOrderIter, PreOrderIter, TreeNode, would_create_cycle};
