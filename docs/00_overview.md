@@ -33,6 +33,7 @@ Recursive CTE queries load an entire subtree or ancestor chain in a single round
 
 - `TreeNode::rollup` performs a generic post-order fold over each node's payload and its children's accumulated results.
 - `TreeNode::sum_rollup` and `TreeNode::checked_sum_rollup` aggregate any numeric metric (file sizes, item counts, weights) across a subtree, with `checked_sum_rollup` using [`CheckedAdd`] to return `None` on arithmetic overflow.
+- `keyed_rollup` and `checked_sum_keyed_rollup` aggregate `(key, value)` pairs in one pass and return a map from key to total for every node.
 - `inherit_by` propagates attributes from roots down to descendants without duplicates.
 - `resolve_by_rank` deterministically selects a winning attribute across multiple candidate axes ordered by `(axis_rank ASC, depth ASC, specificity DESC)`.
 
@@ -42,4 +43,4 @@ Recursive CTE queries load an entire subtree or ancestor chain in a single round
 
 - [Recursive CTE Traversals (`arbor-diesel`)](cte_hierarchies.md)
 - [Forest Rollups and Attribute Inheritance (`arbor-tree`)](tree_aggregation.md)
-- [Roll-up extensions: keyed roll-ups and effective-dated membership](01_rollup_extensions.md) (requirement draft)
+- [Roll-up extensions: keyed roll-ups and effective-dated membership](01_rollup_extensions.md) (keyed roll-ups implemented, the rest in draft)

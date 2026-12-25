@@ -18,6 +18,7 @@ serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
 ts-rs = "12.0"
 rstest = "0.28"
+proptest = { version = "1", default-features = false, features = ["std"] }
 diesel = { version = "2.3", default-features = false }
 diesel-cte-ext = { version = "0.3", default-features = false }
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).

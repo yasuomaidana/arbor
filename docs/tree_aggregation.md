@@ -33,6 +33,37 @@ assert_eq!(forest[0].checked_sum_rollup(&|bytes| *bytes), Some(16896_u64));
 # Ok::<(), arbor_tree::TreeError>(())
 ```
 
+### Keyed Rollups
+
+When each node carries `(key, value)` pairs, one pass gives the total per node *and* per key:
+
+- `keyed_rollup(&forest, |data| pairs, |a, b| combined)` takes any combine operation that returns `Option<V>`, where `None` means that the values cannot be combined.
+- `checked_sum_keyed_rollup(&forest, |data| pairs)` sums any type implementing `CheckedAdd`.
+
+Both return a `BTreeMap<ID, BTreeMap<K, V>>` with an entry for every node of the forest. A key may repeat within a node. A key that does not occur in a subtree is absent from that node's map. For several independent dimensions, use a tuple as the key. For a single tree, pass `std::slice::from_ref(&tree)`.
+
+Values are combined with the accumulator on the left: the node's own values in iterator order, then each child's total in child order. If an operation returns `None`, even for an intermediate result only, the call returns `Err(KeyedRollupError { node_id, key })`.
+
+Example: bytes per file extension and year, for every directory:
+
+```rust
+use arbor_tree::{FlatNode, TreeNode, checked_sum_keyed_rollup};
+
+let forest = TreeNode::build_forest(vec![
+    FlatNode { id: "root", parent_id: None, data: vec![(("md", 2025), 300_u64)] },
+    FlatNode {
+        id: "src",
+        parent_id: Some("root"),
+        data: vec![(("rs", 2025), 4096), (("rs", 2026), 512), (("md", 2025), 40)],
+    },
+])?;
+
+let sizes = checked_sum_keyed_rollup(&forest, |files| files.iter().copied())?;
+assert_eq!(sizes["root"][&("md", 2025)], 340);
+assert_eq!(sizes["src"][&("rs", 2026)], 512);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
 ## 3. Downward Inheritance and Multi-Axis Precedence
 
 - `inherit_by(&forest, |data| slice)` returns a `HashMap<ID, Vec<A>>` containing each node's inherited ancestor attributes (ordered from root down) followed by its own attributes, deduplicated by first occurrence.
