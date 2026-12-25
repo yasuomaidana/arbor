@@ -6,6 +6,7 @@ use syn::{DeriveInput, parse_macro_input};
 mod fields;
 mod node;
 mod options;
+mod table;
 #[cfg(test)]
 mod test_support;
 
@@ -17,6 +18,18 @@ mod test_support;
 pub fn derive_arbor_node(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     node::expand(&input)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Implements `arbor_diesel::ArborTable` for a Diesel struct that also implements `ArborNode`.
+///
+/// It reads the table from `#[diesel(table_name = ...)]` and the hierarchy options from
+/// `#[arbor(...)]`; the crate's documentation lists them.
+#[proc_macro_derive(ArborTable, attributes(arbor, diesel))]
+pub fn derive_arbor_table(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    table::expand(&input)
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }

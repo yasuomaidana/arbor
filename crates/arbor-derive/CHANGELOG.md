@@ -10,3 +10,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `#[derive(ArborNode)]` implements `arbor_tree::ArborNode` for a struct with named fields.
+- `#[derive(ArborTable)]` implements `arbor_diesel::ArborTable` from a struct's Diesel schema.

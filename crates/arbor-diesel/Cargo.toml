@@ -12,12 +12,14 @@ categories = ["database", "data-structures"]
 documentation = "https://docs.rs/arbor-diesel"
 
 [dependencies]
+arbor-derive = { workspace = true, optional = true }
 arbor-tree = { workspace = true }
 diesel = { workspace = true }
 diesel-cte-ext = { workspace = true }
 
 [features]
 default = []
+derive = ["dep:arbor-derive", "arbor-tree/derive"]
 sqlite = ["diesel/sqlite", "diesel-cte-ext/sqlite"]
 postgres = ["diesel/postgres", "diesel-cte-ext/postgres"]
 

@@ -69,6 +69,7 @@ dependencies = [
 name = "arbor-diesel"
 version = "0.1.1"
 dependencies = [
+ "arbor-derive",
  "arbor-tree",
  "diesel",
  "diesel-cte-ext",
@@ -81,6 +82,7 @@ name = "arbor-libsql-tests"
 version = "0.1.1"
 dependencies = [
  "arbor-diesel",
+ "arbor-tree",
  "diesel",
  "diesel-libsql",
  "rstest",

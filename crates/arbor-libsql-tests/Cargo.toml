@@ -8,8 +8,14 @@ repository.workspace = true
 description = "Integration tests of arbor-diesel on libSQL (not published)."
 publish = false
 
+[features]
+# The shared tests are conditional on `derive`; here they always run.
+default = ["derive"]
+derive = []
+
 [dev-dependencies]
-arbor-diesel = { workspace = true }
+arbor-diesel = { workspace = true, features = ["derive"] }
+arbor-tree = { workspace = true }
 diesel = { workspace = true }
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
 diesel-libsql = { workspace = true, features = ["cte-ext"] }
