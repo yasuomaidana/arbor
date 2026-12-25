@@ -1,7 +1,7 @@
 //! `#[derive(ArborNode)]` on structs of a caller.
 #![cfg(feature = "derive")]
 
-use arbor_tree::{ArborNode, TreeError};
+use arbor_tree::{ArborNode, Tree, TreeError};
 use rstest::rstest;
 
 #[derive(Debug, Clone, PartialEq, ArborNode)]
@@ -74,4 +74,14 @@ fn a_struct_written_by_a_macro_can_be_derived() {
         parent_id: Some(1),
     };
     assert_eq!((node.node_id(), node.parent_node_id()), (&2, Some(&1)));
+}
+
+#[rstest]
+fn a_tree_reads_the_fields_of_its_struct() {
+    let forest: Vec<Tree<Unit<&'static str>>> =
+        Unit::build_forest([unit("company", None, 1), unit("sales", Some("company"), 7)])
+            .expect("forest");
+    let company = &forest[0];
+    assert_eq!((company.code, company.people), ("company", 1));
+    assert_eq!(company.children[0].people, 7);
 }

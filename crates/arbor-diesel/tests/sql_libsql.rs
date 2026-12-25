@@ -1,6 +1,7 @@
+// publish:skip-file
 //! Recursive traversals on a real libSQL connection (own process: see `common/mod.rs`).
+#![cfg(feature = "libsql")]
 
-#[path = "../../arbor-diesel/tests/common/mod.rs"]
 mod common;
 
 traversal_tests!(

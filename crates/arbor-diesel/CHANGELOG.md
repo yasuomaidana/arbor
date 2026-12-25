@@ -13,9 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Feature `derive`: `#[derive(ArborTable)]` builds the hierarchies from a struct's Diesel schema.
 - The `diesel` crate is re-exported for the generated code.
 
-### Removed
+### Changed
 
-- The `libsql` feature and the `diesel_libsql` re-export. libSQL still works: add `diesel-libsql` with its `cte-ext` feature to your own manifest. Without the git dependency the crate can be published on crates.io.
+- The crate can be published on crates.io. The published version leaves out the `libsql` feature, which needs a git dependency; the repository keeps it.
 
 ## [0.1.1] - 2026-12-25
 
