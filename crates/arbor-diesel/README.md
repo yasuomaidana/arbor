@@ -10,7 +10,7 @@ Typed `WITH RECURSIVE` descendant and ancestor traversals for adjacency-list hie
 | `postgres` | `diesel::pg::Pg` | Recursive CTE traversal on PostgreSQL connections |
 | `libsql` | `diesel_libsql::LibSql` | Recursive CTE traversal on libSQL connections |
 
-> **TODO (pre-publish):** `diesel-libsql` is currently specified as a git dependency (`branch = "develop"`) for its `cte-ext` feature (upstream PRs `yackey-labs/diesel-libsql#5` and `#6`). Before publishing `arbor-diesel` to crates.io, `diesel-libsql` must be switched to a published crates.io release.
+> **TODO (pre-publish):** `diesel-libsql` is currently specified as a git dependency (`tag = "v0.1.5-fork.1"`) for its `cte-ext` feature (upstream PRs `yackey-labs/diesel-libsql#5` and `#6`). Before publishing `arbor-diesel` to crates.io, `diesel-libsql` must be switched to a published crates.io release.
 
 ## Quick Example
 

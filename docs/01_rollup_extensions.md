@@ -21,7 +21,7 @@ This document specifies two additions to `arbor-tree` for callers that aggregate
 
 ### ROLL-1: Keyed roll-up
 
-**Status:** implemented in `arbor-tree` (module `keyed`), not released yet.
+**Status:** implemented in `arbor-tree` (module `keyed`) since version 0.1.1.
 
 **Request:** A roll-up taking, per node, an iterator of `(K, V)` where `K: Ord` and `V` is combined by a caller-supplied checked operation, returning for each node the combined values of its subtree per key.
 

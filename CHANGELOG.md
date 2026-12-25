@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-25
+
+### Added
+
+- `arbor-tree`: rollups per node and key (`keyed_rollup`, `checked_sum_keyed_rollup`) over `(key, value)` pairs, and `KeyedRollupError`, which names the node and the key whose values could not be combined.
+
+### Changed
+
+- `arbor-diesel`: requires `arbor-tree` 0.1.1. Its API and behaviour are unchanged; it shares the workspace version.
+
 ## [0.1.0] - 2026-11-14
 
 ### Added
