@@ -75,6 +75,7 @@ dependencies = [
  "diesel-cte-ext",
  "libsqlite3-sys",
  "rstest",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

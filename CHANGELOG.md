@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `arbor-tree`: the `ArborNode` trait, which builds forests of a caller's own struct, and the `derive` feature with `#[derive(ArborNode)]`.
 - `arbor-diesel`: the `ArborTable` trait and `TableHierarchy`, which know the key type of a table, and the `derive` feature with `#[derive(ArborTable)]`.
+- `arbor-diesel`: `load_subtree`, `load_ancestors` and `load_forest` load whole rows in one query, and `reparent` moves a node without creating a cycle.
 - `arbor-derive`: new crate with the derive macros.
 
 ### Removed

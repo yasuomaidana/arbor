@@ -1,12 +1,14 @@
 //! Lets a caller's own Diesel struct describe its hierarchies.
 
-use std::fmt;
+use std::fmt::{self, Debug};
+use std::hash::Hash;
 use std::marker::PhantomData;
 
-use arbor_tree::ArborNode;
+use arbor_tree::{ArborNode, TreeNode};
 use diesel::sql_types::{Nullable, SingleValue, SqlType, is_nullable};
 use diesel::{Column, Expression};
 
+use crate::persist::{PersistResult, TableConnection};
 use crate::sql::{Direction, Hierarchy, Traversal, TraversalBackend};
 
 /// A struct whose table stores a hierarchy.
@@ -83,6 +85,40 @@ pub trait ArborTable: ArborNode {
     {
         Self::HIERARCHY.ancestors(start)
     }
+
+    /// See [`TableHierarchy::load_subtree`].
+    fn load_subtree<C>(conn: &mut C, start: Self::Id) -> PersistResult<Vec<Self>>
+    where
+        C: TableConnection<Self>,
+    {
+        Self::HIERARCHY.load_subtree(conn, start)
+    }
+
+    /// See [`TableHierarchy::load_ancestors`].
+    fn load_ancestors<C>(conn: &mut C, start: Self::Id) -> PersistResult<Vec<Self>>
+    where
+        C: TableConnection<Self>,
+    {
+        Self::HIERARCHY.load_ancestors(conn, start)
+    }
+
+    /// See [`TableHierarchy::load_forest`].
+    fn load_forest<C>(conn: &mut C, start: Self::Id) -> PersistResult<Vec<TreeNode<Self::Id, Self>>>
+    where
+        C: TableConnection<Self>,
+        Self::Id: Eq + Hash + Debug + ToString,
+    {
+        Self::HIERARCHY.load_forest(conn, start)
+    }
+
+    /// See [`TableHierarchy::reparent`].
+    fn reparent<C>(conn: &mut C, node: Self::Id, new_parent: Option<Self::Id>) -> PersistResult<()>
+    where
+        C: TableConnection<Self>,
+        Self::Id: PartialEq + ToString,
+    {
+        Self::HIERARCHY.reparent(conn, node, new_parent)
+    }
 }
 
 /// The query over the hierarchy of the struct `T`; load it as `Vec<(Id, Option<Id>, i32)>`.
@@ -102,7 +138,7 @@ impl<T> Clone for TableHierarchy<T> {
 
 impl<T> Copy for TableHierarchy<T> {}
 
-impl<T> fmt::Debug for TableHierarchy<T> {
+impl<T> Debug for TableHierarchy<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_tuple("TableHierarchy")
             .field(&self.hierarchy)

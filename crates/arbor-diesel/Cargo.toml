@@ -16,6 +16,7 @@ arbor-derive = { workspace = true, optional = true }
 arbor-tree = { workspace = true }
 diesel = { workspace = true }
 diesel-cte-ext = { workspace = true }
+thiserror = { workspace = true }
 
 [features]
 default = []

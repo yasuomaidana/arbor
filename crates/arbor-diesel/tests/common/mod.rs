@@ -5,6 +5,8 @@
 
 #[cfg(feature = "derive")]
 pub mod derived;
+#[cfg(feature = "derive")]
+pub mod persistence;
 
 pub use arbor_diesel::sql::{Hierarchy, creates_cycle, reached_depth_limit};
 

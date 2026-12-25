@@ -47,3 +47,5 @@ let forest = Category::build_forest(categories)?;
 | `max_depth = n`, `max_breadth = n` | Limits of the recursion |
 | `hierarchy(NAME, options...)` | Adds the constant `NAME`: the struct's options plus these. Repeatable |
 | `table_sql_name = "name"` | Required when the table's `table!` uses `#[sql_name = "..."]` |
+
+Clippy may report `duplicated_attributes` when two hierarchies repeat an option with the same value. Repeating it is correct: add `#[allow(clippy::duplicated_attributes)]` to the struct.

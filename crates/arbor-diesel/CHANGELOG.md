@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ArborTable` and `TableHierarchy`: recursive queries that take the key type from the table.
 - Feature `derive`: `#[derive(ArborTable)]` builds the hierarchies from a struct's Diesel schema.
+- `load_subtree`, `load_ancestors` and `load_forest` on `ArborTable` and `TableHierarchy`: whole rows in one query, with an error instead of a truncated tree.
+- `reparent`: moves a node in one transaction and rejects a cycle, also one through rows that the filters hide.
+- `PersistError` and `TableConnection`.
 - The `diesel` crate is re-exported for the generated code.
 
 ### Removed
