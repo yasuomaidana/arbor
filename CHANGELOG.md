@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `arbor-tree`: the `ArborNode` trait, which builds forests of a caller's own struct, and the `derive` feature with `#[derive(ArborNode)]`.
+- `arbor-derive`: new crate with the derive macros.
+
 ### Removed
 
 - `arbor-diesel`: the `libsql` feature and the `diesel_libsql` re-export. libSQL still works: add `diesel-libsql` with its `cte-ext` feature to your own manifest. Without the git dependency the crate can be published on crates.io.

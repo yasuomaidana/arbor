@@ -1,0 +1,73 @@
+//! Lets a caller's own struct act as a tree node.
+
+use std::fmt::Debug;
+use std::hash::Hash;
+
+use crate::error::TreeError;
+use crate::node::{FlatNode, TreeNode};
+
+/// A type that knows its own id and its parent's id.
+///
+/// With the `derive` feature, `#[derive(ArborNode)]` implements it:
+///
+/// ```
+/// # #[cfg(feature = "derive")] {
+/// use arbor_tree::ArborNode;
+///
+/// #[derive(ArborNode)]
+/// struct Folder {
+///     id: u32,
+///     #[arbor(parent)]
+///     inside: Option<u32>,
+///     bytes: u64,
+/// }
+///
+/// let folders = vec![
+///     Folder { id: 1, inside: None, bytes: 10 },
+///     Folder { id: 2, inside: Some(1), bytes: 32 },
+/// ];
+/// let forest = Folder::build_forest(folders).unwrap();
+/// assert_eq!(forest[0].checked_sum_rollup(&|folder| folder.bytes), Some(42));
+/// # }
+/// ```
+///
+/// The parent field must be an `Option` of the id type:
+///
+/// ```compile_fail,E0308
+/// use arbor_tree::ArborNode;
+///
+/// #[derive(ArborNode)]
+/// struct Folder {
+///     id: u32,
+///     parent_id: u32,
+/// }
+/// ```
+pub trait ArborNode: Sized {
+    /// The type that identifies a node.
+    type Id: Clone;
+
+    /// This node's id.
+    fn node_id(&self) -> &Self::Id;
+
+    /// The parent's id, or `None` for a root.
+    fn parent_node_id(&self) -> Option<&Self::Id>;
+
+    /// Wraps the value in a [`FlatNode`] that carries it as `data`.
+    fn into_flat_node(self) -> FlatNode<Self::Id, Self> {
+        FlatNode {
+            id: self.node_id().clone(),
+            parent_id: self.parent_node_id().cloned(),
+            data: self,
+        }
+    }
+
+    /// Builds a validated forest whose nodes carry the values, like [`TreeNode::build_forest`].
+    fn build_forest(
+        nodes: impl IntoIterator<Item = Self>,
+    ) -> Result<Vec<TreeNode<Self::Id, Self>>, TreeError>
+    where
+        Self::Id: Eq + Hash + Debug + ToString,
+    {
+        TreeNode::build_forest(nodes.into_iter().map(Self::into_flat_node).collect())
+    }
+}

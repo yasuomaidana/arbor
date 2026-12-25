@@ -12,12 +12,19 @@
 //! 4. **Inheritance & Precedence** ([`inherit_by`], [`resolve_by_rank`]): the attributes each node
 //!    inherits from its ancestors, and multi-axis winning attribute resolution by rank, depth, and
 //!    specificity.
+//! 5. **Your own structs** ([`ArborNode`]): build forests of a struct that knows its id and its
+//!    parent's id. The `derive` feature implements the trait with `#[derive(ArborNode)]`.
 
+pub mod arbor_node;
 pub mod error;
 pub mod inherit;
 pub mod keyed;
 pub mod node;
 
+/// Implements the [`trait@ArborNode`] trait for a struct with named fields.
+#[cfg(feature = "derive")]
+pub use arbor_derive::ArborNode;
+pub use arbor_node::ArborNode;
 pub use error::TreeError;
 pub use inherit::{RankedCandidate, inherit_by, resolve_by_rank};
 pub use keyed::{KeyedRollupError, checked_sum_keyed_rollup, keyed_rollup};
