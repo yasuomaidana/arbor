@@ -20,6 +20,7 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 | `arbor-tree` | `to-typescript` | No | `ts-rs` TypeScript type export derives on `FlatNode`, `TreeNode`, and `TreeError` |
 | `arbor-diesel` | `sqlite` | No | Recursive CTE execution on `diesel::sqlite::Sqlite` |
 | `arbor-diesel` | `postgres` | No | Recursive CTE execution on `diesel::pg::Pg` |
+| `arbor-diesel` | `libsql` | No | Recursive CTE execution on `diesel_libsql::LibSql`. Only from git: crates.io releases leave it out |
 
 ## Quick Start
 
@@ -79,9 +80,9 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 | Keyed rollups (`keyed_rollup`, `checked_sum_keyed_rollup`) | **Implemented** | Totals per node and per key in one pass, with a caller-supplied checked combine operation |
 | Downward attribute inheritance & multi-axis precedence (`inherit_by`, `resolve_by_rank`) | **Implemented** | Deterministic resolution by `(axis_rank ASC, depth ASC, specificity DESC)` |
 | Typed `WITH RECURSIVE` SQL traversals (`Hierarchy::descendants`, `Hierarchy::ancestors`) | **Implemented** | Supports discriminator scope, scope key or global visibility, active flag, soft-delete, max depth, and max breadth |
-| SQLite & libSQL recursive CTE integration tests | **Implemented** | Tested in isolated binaries (`sql_sqlite`, and `sql_libsql` in `arbor-libsql-tests`) |
+| SQLite & libSQL recursive CTE integration tests | **Implemented** | Tested in isolated binaries (`sql_sqlite`, `sql_libsql`) |
 | PostgreSQL recursive CTE support | **Implemented** | Compile-checked against `diesel::pg::Pg` |
-| libSQL without a git dependency | **Planned** | libSQL works today with the `diesel-libsql` fork in your own manifest; waiting for an upstream release with `cte-ext` |
+| `libsql` feature on crates.io | **Planned** | Waiting for a `diesel-libsql` release with `cte-ext`. Until then use the feature from git, or add the fork to your own manifest |
 | Live PostgreSQL integration test harness | **Planned** | Currently compile-checked; runtime execution covers SQLite and libSQL |
 
 ## Documentation

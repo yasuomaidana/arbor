@@ -8,7 +8,7 @@ A caller that stores a tree in a table repeats itself: a struct, a `Hierarchy` c
 
 | ID | Crate | Requirement |
 |---|---|---|
-| `DERIVE-1` | `arbor-diesel` | Publishable on crates.io: no git dependency |
+| `DERIVE-1` | `arbor-diesel` | Publishable on crates.io, with libSQL still supported in the repository |
 | `DERIVE-2` | `arbor-tree`, `arbor-derive` | `ArborNode`: struct to `FlatNode` and to a forest |
 | `DERIVE-3` | `arbor-diesel`, `arbor-derive` | `ArborTable`: hierarchies and recursive queries from the struct's Diesel schema |
 | `DERIVE-4` | `arbor-diesel` | Persistence: load whole rows, and move a node without creating a cycle |
@@ -17,7 +17,7 @@ A caller that stores a tree in a table repeats itself: a struct, a `Hierarchy` c
 
 ### DERIVE-1: Publishable `arbor-diesel`
 
-The `libsql` feature only pulled in a git fork and re-exported it. The queries are generic over `RecursiveBackend`, which the fork implements itself, so the feature is removed and libSQL callers add the fork to their own manifest. Removing a feature is a breaking change: the next version is 0.2.0.
+The `libsql` feature needs a git fork, and crates.io takes no git dependencies. The feature stays in the repository, marked with `publish:skip`, and `scripts/publish.sh` leaves the marked parts out of the packages. The queries are generic over `RecursiveBackend`, which the fork implements itself, so users of the crates.io release add the fork to their own manifest. Remove the marks when a `diesel-libsql` release has `cte-ext`.
 
 ### DERIVE-2: `ArborNode`
 
