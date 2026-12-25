@@ -20,4 +20,5 @@ default = []
 to-typescript = ["dep:ts-rs"]
 
 [dev-dependencies]
+proptest = { workspace = true }
 rstest = { workspace = true }
