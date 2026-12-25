@@ -137,8 +137,8 @@ jobs:
         run: cargo clippy -p arbor-diesel --all-targets --features sqlite,postgres -- -D warnings
         if: steps.scope.outputs.code == 'true'
 
-      - name: Run Clippy (arbor-diesel libsql)
-        run: cargo clippy -p arbor-diesel --all-targets --features libsql -- -D warnings
+      - name: Run Clippy (arbor-libsql-tests)
+        run: cargo clippy -p arbor-libsql-tests --all-targets -- -D warnings
         if: steps.scope.outputs.code == 'true'
 
   complexity:
@@ -217,7 +217,7 @@ jobs:
 
       - name: Run arbor-diesel libSQL tests
         if: steps.scope.outputs.code == 'true' && (runner.os != 'Windows')
-        run: cargo test -p arbor-diesel --all-targets --features libsql --verbose
+        run: cargo test -p arbor-libsql-tests --all-targets --verbose
 
       - name: Check arbor-diesel PostgreSQL backend
         run: cargo check -p arbor-diesel --features postgres

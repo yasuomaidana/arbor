@@ -5,6 +5,12 @@ All notable changes to `arbor-diesel` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- The `libsql` feature and the `diesel_libsql` re-export. libSQL still works: add `diesel-libsql` with its `cte-ext` feature to your own manifest. Without the git dependency the crate can be published on crates.io.
+
 ## [0.1.1] - 2026-12-25
 
 ### Changed

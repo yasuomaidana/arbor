@@ -3,12 +3,11 @@
 //! Typed `WITH RECURSIVE` descendant and ancestor traversals over adjacency-list tables for
 //! Diesel, built on [`arbor_tree`] and [`diesel_cte_ext`].
 //!
-//! Enable one or more backend features (`sqlite`, `postgres`, `libsql`) to execute traversals
-//! against a database connection.
+//! Enable the `sqlite` or `postgres` feature to execute traversals on that backend. Any other
+//! backend that implements [`diesel_cte_ext::RecursiveBackend`] works without a feature; libSQL
+//! does through the `cte-ext` feature of `diesel-libsql`.
 
 pub use arbor_tree;
-#[cfg(feature = "libsql")]
-pub use diesel_libsql;
 
 pub mod sql;
 

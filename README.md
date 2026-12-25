@@ -9,7 +9,7 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 | Crate | Description | Dependencies |
 |---|---|---|
 | [`arbor-tree`](crates/arbor-tree) | Database-free in-memory forests (`FlatNode`, `TreeNode`), cycle guards (`would_create_cycle`), pre/post-order iterators, generic bottom-up rollups (`rollup`, `sum_rollup`, `checked_sum_rollup`), rollups per node and key (`keyed_rollup`), downward attribute inheritance (`inherit_by`), and multi-axis rank resolution (`resolve_by_rank`). | `serde`, `thiserror`, optional `ts-rs` |
-| [`arbor-diesel`](crates/arbor-diesel) | Typed `WITH RECURSIVE` descendant and ancestor traversals (`Hierarchy`, `Scope`, `ScopeKey`, `Direction`, `Traversal`) on Diesel, built on `diesel-cte-ext`. | `arbor-tree`, `diesel`, `diesel-cte-ext`, optional `diesel-libsql` |
+| [`arbor-diesel`](crates/arbor-diesel) | Typed `WITH RECURSIVE` descendant and ancestor traversals (`Hierarchy`, `Scope`, `ScopeKey`, `Direction`, `Traversal`) on Diesel, built on `diesel-cte-ext`. | `arbor-tree`, `diesel`, `diesel-cte-ext` |
 
 ## Feature Table
 
@@ -18,7 +18,6 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 | `arbor-tree` | `to-typescript` | No | `ts-rs` TypeScript type export derives on `FlatNode`, `TreeNode`, and `TreeError` |
 | `arbor-diesel` | `sqlite` | No | Recursive CTE execution on `diesel::sqlite::Sqlite` |
 | `arbor-diesel` | `postgres` | No | Recursive CTE execution on `diesel::pg::Pg` |
-| `arbor-diesel` | `libsql` | No | Recursive CTE execution on `diesel_libsql::LibSql` |
 
 ## Quick Start
 
@@ -78,9 +77,9 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 | Keyed rollups (`keyed_rollup`, `checked_sum_keyed_rollup`) | **Implemented** | Totals per node and per key in one pass, with a caller-supplied checked combine operation |
 | Downward attribute inheritance & multi-axis precedence (`inherit_by`, `resolve_by_rank`) | **Implemented** | Deterministic resolution by `(axis_rank ASC, depth ASC, specificity DESC)` |
 | Typed `WITH RECURSIVE` SQL traversals (`Hierarchy::descendants`, `Hierarchy::ancestors`) | **Implemented** | Supports discriminator scope, scope key or global visibility, active flag, soft-delete, max depth, and max breadth |
-| SQLite & libSQL recursive CTE integration tests | **Implemented** | Tested in isolated binaries (`sql_sqlite`, `sql_libsql`) |
+| SQLite & libSQL recursive CTE integration tests | **Implemented** | Tested in isolated binaries (`sql_sqlite`, and `sql_libsql` in `arbor-libsql-tests`) |
 | PostgreSQL recursive CTE support | **Implemented** | Compile-checked against `diesel::pg::Pg` |
-| Published crates.io dependency for `diesel-libsql` | **Planned** | Currently pinned to the git fork with `cte-ext` until upstream release |
+| libSQL without a git dependency | **Planned** | libSQL works today with the `diesel-libsql` fork in your own manifest; waiting for an upstream release with `cte-ext` |
 | Live PostgreSQL integration test harness | **Planned** | Currently compile-checked; runtime execution covers SQLite and libSQL |
 
 ## Documentation

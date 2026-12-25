@@ -1,0 +1,16 @@
+[package]
+name = "arbor-libsql-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Integration tests of arbor-diesel on libSQL (not published)."
+publish = false
+
+[dev-dependencies]
+arbor-diesel = { workspace = true }
+diesel = { workspace = true }
+# Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
+diesel-libsql = { workspace = true, features = ["cte-ext"] }
+rstest = { workspace = true }

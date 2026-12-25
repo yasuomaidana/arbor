@@ -8,9 +8,14 @@ Typed `WITH RECURSIVE` descendant and ancestor traversals for adjacency-list hie
 |---|---|---|
 | `sqlite` | `diesel::sqlite::Sqlite` | Recursive CTE traversal on SQLite connections |
 | `postgres` | `diesel::pg::Pg` | Recursive CTE traversal on PostgreSQL connections |
-| `libsql` | `diesel_libsql::LibSql` | Recursive CTE traversal on libSQL connections |
 
-> **TODO (pre-publish):** `diesel-libsql` is currently specified as a git dependency (`tag = "v0.1.5-fork.1"`) for its `cte-ext` feature (upstream PRs `yackey-labs/diesel-libsql#5` and `#6`). Before publishing `arbor-diesel` to crates.io, `diesel-libsql` must be switched to a published crates.io release.
+### libSQL
+
+The traversals work on every backend that implements `diesel_cte_ext::RecursiveBackend`, so libSQL needs no feature here. Add `diesel-libsql` with its `cte-ext` feature to your own manifest. That feature is not in the crates.io release yet (upstream PRs `yackey-labs/diesel-libsql#5` and `#6`), so use the fork:
+
+```toml
+diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", features = ["cte-ext"] }
+```
 
 ## Quick Example
 

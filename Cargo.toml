@@ -3,6 +3,12 @@ resolver = "3"
 members = [
     "crates/arbor-tree",
     "crates/arbor-diesel",
+    "crates/arbor-libsql-tests",
+]
+# The libSQL tests need a git dependency and do not build on Windows: name that crate with `-p` to run them.
+default-members = [
+    "crates/arbor-tree",
+    "crates/arbor-diesel",
 ]
 
 [workspace.package]
@@ -13,6 +19,7 @@ authors = ["Yasuo I. Maidana P."]
 repository = "https://github.com/yasuomaidana/arbor"
 
 [workspace.dependencies]
+arbor-diesel = { path = "crates/arbor-diesel", version = "0.1.1" }
 arbor-tree = { path = "crates/arbor-tree", version = "0.1.1" }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
