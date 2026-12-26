@@ -21,5 +21,7 @@ rstest = "0.28"
 proptest = { version = "1", default-features = false, features = ["std"] }
 diesel = { version = "2.3", default-features = false }
 diesel-cte-ext = { version = "0.3", default-features = false }
+# publish:skip-begin
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
 diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", default-features = false }
+# publish:skip-end

@@ -60,7 +60,7 @@ Database schemas should also enforce `CHECK (parent_id <> id)` and `ON DELETE RE
 | Feature | Backend Type | Status |
 |---|---|---|
 | `sqlite` | `diesel::sqlite::Sqlite` | Integration-tested (`tests/sql_sqlite.rs`) |
-| `libsql` | `diesel_libsql::LibSql` | Integration-tested (`tests/sql_libsql.rs`) |
+| `libsql` (git only) | `diesel_libsql::LibSql` | Integration-tested (`tests/sql_libsql.rs`); with crates.io releases, add `diesel-libsql` with `cte-ext` to your manifest |
 | `postgres` | `diesel::pg::Pg` | Compile-checked (uses identical standard SQL) |
 
 Plain `diesel::sqlite` and `diesel_libsql` connections link against the same `sqlite3_*` symbol namespace and must not be opened in the same OS process; integration tests isolate each backend in its own test binary.
