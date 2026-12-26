@@ -11,10 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ArborTable` and `TableHierarchy`: recursive queries that take the key type from the table.
 - Feature `derive`: `#[derive(ArborTable)]` builds the hierarchies from a struct's Diesel schema.
+- `load_tree` (one node and its subtree) and `load_forest` (every tree) on `ArborTable` and `TableHierarchy`: the structs as nested trees.
+- `load_subtree` and `load_ancestors`: the structs as lists. Every load is one query, with an error instead of a truncated tree.
+- `reparent`: moves a node in one transaction and rejects a cycle, also one through rows that the filters hide. On PostgreSQL, moves within one table wait for each other.
+- `PersistError` and `TableConnection`.
 - The `diesel` crate is re-exported for the generated code.
 
 ### Changed
 
+- Traversals order rows of equal depth by id.
 - The crate can be published on crates.io. The published version leaves out the `libsql` feature, which needs a git dependency; the repository keeps it.
 
 ## [0.1.1] - 2026-12-25

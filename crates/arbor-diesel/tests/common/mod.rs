@@ -5,6 +5,8 @@
 
 #[cfg(feature = "derive")]
 pub mod derived;
+#[cfg(feature = "derive")]
+pub mod persistence;
 
 pub use arbor_diesel::sql::{Hierarchy, creates_cycle, reached_depth_limit};
 
@@ -14,19 +16,19 @@ pub const SCHEMA: &str = "
         parent_id TEXT REFERENCES category_nodes(id) ON DELETE RESTRICT,
         domain TEXT NOT NULL,
         scope_key TEXT,
-        is_active BOOLEAN NOT NULL DEFAULT 1,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
         deleted_at TEXT
     );
     INSERT INTO category_nodes (id, parent_id, domain, scope_key, is_active, deleted_at) VALUES
-        ('electronics', NULL, 'catalog', NULL, 1, NULL),
-        ('computers', 'electronics', 'catalog', NULL, 1, NULL),
-        ('all_in_one', 'computers', 'catalog', NULL, 1, NULL),
-        ('custom_build', 'computers', 'catalog', 'scope_a', 1, NULL),
-        ('modular_rig', 'computers', 'catalog', 'scope_b', 1, NULL),
-        ('inactive_model', 'computers', 'catalog', NULL, 0, NULL),
-        ('retired_model', 'computers', 'catalog', NULL, 1, '2026-10-01'),
-        ('engineering', NULL, 'org', NULL, 1, NULL),
-        ('platform', 'engineering', 'org', NULL, 1, NULL);
+        ('electronics', NULL, 'catalog', NULL, TRUE, NULL),
+        ('computers', 'electronics', 'catalog', NULL, TRUE, NULL),
+        ('all_in_one', 'computers', 'catalog', NULL, TRUE, NULL),
+        ('custom_build', 'computers', 'catalog', 'scope_a', TRUE, NULL),
+        ('modular_rig', 'computers', 'catalog', 'scope_b', TRUE, NULL),
+        ('inactive_model', 'computers', 'catalog', NULL, FALSE, NULL),
+        ('retired_model', 'computers', 'catalog', NULL, TRUE, '2026-10-01'),
+        ('engineering', NULL, 'org', NULL, TRUE, NULL),
+        ('platform', 'engineering', 'org', NULL, TRUE, NULL);
     -- a table named with a reserved word, to exercise identifier quoting
     CREATE TABLE \"order\" (\"key\" TEXT PRIMARY KEY, \"up\" TEXT);
     INSERT INTO \"order\" VALUES ('a', NULL), ('b', 'a');

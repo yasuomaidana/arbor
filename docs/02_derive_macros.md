@@ -50,17 +50,22 @@ struct Category { /* ... */ }
 |---|---|
 | `load_subtree(conn, id)` | The node and its descendants as structs, by depth |
 | `load_ancestors(conn, id)` | The node and its ancestors as structs, by depth |
-| `load_forest(conn, id)` | The subtree as `TreeNode`s; empty when the node is not visible |
+| `load_tree(conn, id)` | The subtree as nested structs (`Tree<T>`); `None` when the node is not visible |
+| `load_forest(conn)` | Every tree of the hierarchy, from the visible nodes without a parent |
 | `reparent(conn, id, new_parent)` | Moves the node in one transaction |
 
 - Each load is one query, so its rows come from one snapshot.
 - A tree deeper than `max_depth` is an error, not a shorter result.
 - The cycle check of `reparent` ignores the soft-delete, active and scope-key filters and `max_breadth`: a hidden row is still part of the parent chain. It keeps `scoped`, which tells trees in one table apart.
 - `reparent` rejects a node or new parent that the filters hide.
-- Two concurrent moves can each pass the check and together form a cycle under PostgreSQL's default isolation. Callers that move nodes concurrently use a serializable transaction.
+- Concurrent moves must not form a cycle together. SQLite and libSQL let one transaction write at a time. On PostgreSQL, `reparent` first takes a transaction-level advisory lock keyed by the table name, so it reads after the previous move has finished. Moves in other tables do not wait.
+- `REPEATABLE READ` keeps reading from its first snapshot, so the lock cannot help there and `reparent` returns an error. `READ COMMITTED` and `SERIALIZABLE` work.
+- An `UPDATE` of the parent column outside `reparent` bypasses the lock.
+- The lock needs the `postgres` feature of `arbor-diesel`; without it the crate cannot recognise the backend.
 
 ## 4. Decisions
 
+- A Diesel struct maps one row, which holds only the parent's id, so a row struct cannot contain its parent or children. `Tree<T>` adds the nesting: it holds `children` and reads the fields of `T` directly.
 - Logic lives in traits and functions; the derives only emit short impls. The `Hierarchy` builder stays.
 - A `macro_rules!` table definition was rejected because it would repeat Diesel's `table!`.
 - Inserts and deletes stay with Diesel.

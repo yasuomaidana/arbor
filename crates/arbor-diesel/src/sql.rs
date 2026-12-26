@@ -37,6 +37,11 @@ use diesel_cte_ext::builders::with_recursive;
 use diesel_cte_ext::cte::WithRecursive;
 use diesel_cte_ext::{RecursiveBackend, RecursiveParts};
 
+mod filters;
+pub(crate) mod rows;
+
+use filters::{Qualifier, push_filters};
+
 /// Name of the recursive CTE and of its columns.
 const CTE: &str = "arbor_tree";
 const CTE_COLUMNS: &[&str] = &["node_id", "parent_id", "depth"];
@@ -124,7 +129,7 @@ where
             RecursiveParts::new(
                 Seed {
                     hierarchy,
-                    start,
+                    start: Some(start),
                     _marker: PhantomData,
                 },
                 Step {
@@ -239,102 +244,12 @@ pub fn creates_cycle<K: PartialEq>(
     ancestors_of_new_parent.iter().any(|(id, _, _)| id == node)
 }
 
-fn push_filters<'b, DB>(
-    hierarchy: &'b Hierarchy,
-    alias: &str,
-    out: &mut AstPass<'_, 'b, DB>,
-) -> QueryResult<()>
-where
-    DB: Backend + HasSqlType<Text>,
-    str: ToSql<Text, DB>,
-{
-    push_scope_filter(&hierarchy.scope, alias, out)?;
-    push_flag_filters(hierarchy.live_column, hierarchy.active_column, alias, out)?;
-    push_scope_key_filter(&hierarchy.scope_key, alias, out)
-}
-
-fn push_scope_filter<'b, DB>(
-    scope: &'b Option<Scope>,
-    alias: &str,
-    out: &mut AstPass<'_, 'b, DB>,
-) -> QueryResult<()>
-where
-    DB: Backend + HasSqlType<Text>,
-    str: ToSql<Text, DB>,
-{
-    if let Some(s) = scope {
-        out.push_sql(" AND ");
-        out.push_sql(alias);
-        out.push_identifier(s.column)?;
-        out.push_sql(" = ");
-        out.push_bind_param::<Text, str>(s.value)?;
-    }
-    Ok(())
-}
-
-fn push_flag_filters<'b, DB>(
-    live_column: Option<&'static str>,
-    active_column: Option<&'static str>,
-    alias: &str,
-    out: &mut AstPass<'_, 'b, DB>,
-) -> QueryResult<()>
-where
-    DB: Backend,
-{
-    if let Some(column) = live_column {
-        out.push_sql(" AND ");
-        out.push_sql(alias);
-        out.push_identifier(column)?;
-        out.push_sql(" IS NULL");
-    }
-    if let Some(column) = active_column {
-        out.push_sql(" AND ");
-        out.push_sql(alias);
-        out.push_identifier(column)?;
-        out.push_sql(" IS TRUE");
-    }
-    Ok(())
-}
-
-fn push_scope_key_filter<'b, DB>(
-    scope_key: &'b Option<ScopeKey>,
-    alias: &str,
-    out: &mut AstPass<'_, 'b, DB>,
-) -> QueryResult<()>
-where
-    DB: Backend + HasSqlType<Text>,
-    str: ToSql<Text, DB>,
-{
-    let Some(key_filter) = scope_key else {
-        return Ok(());
-    };
-    out.push_sql(" AND ");
-    match key_filter.scope_key {
-        Some(key) => {
-            out.push_sql("(");
-            out.push_sql(alias);
-            out.push_identifier(key_filter.column)?;
-            out.push_sql(" IS NULL OR ");
-            out.push_sql(alias);
-            out.push_identifier(key_filter.column)?;
-            out.push_sql(" = ");
-            out.push_bind_param::<Text, str>(key)?;
-            out.push_sql(")");
-        }
-        None => {
-            out.push_sql(alias);
-            out.push_identifier(key_filter.column)?;
-            out.push_sql(" IS NULL");
-        }
-    }
-    Ok(())
-}
-
-/// Seed: `SELECT id, parent, 0 FROM table WHERE id = $start [filters]`.
+/// Seed: `SELECT id, parent, 0 FROM table WHERE id = $start [filters]`, or `WHERE parent IS NULL` for
+/// every root.
 #[derive(Debug, Clone)]
 pub struct Seed<ST, K> {
     hierarchy: Hierarchy,
-    start: K,
+    start: Option<K>,
     _marker: PhantomData<ST>,
 }
 
@@ -360,10 +275,18 @@ where
         out.push_sql(", 0 FROM ");
         out.push_identifier(h.table)?;
         out.push_sql(" WHERE ");
-        out.push_identifier(h.id)?;
-        out.push_sql(" = ");
-        out.push_bind_param::<ST, K>(&self.start)?;
-        push_filters(h, "", &mut out)
+        match &self.start {
+            Some(start) => {
+                out.push_identifier(h.id)?;
+                out.push_sql(" = ");
+                out.push_bind_param::<ST, K>(start)?;
+            }
+            None => {
+                out.push_identifier(h.parent)?;
+                out.push_sql(" IS NULL");
+            }
+        }
+        push_filters(h, Qualifier::None, &mut out)
     }
 }
 
@@ -466,10 +389,10 @@ where
         out.push_sql(" AND t.arbor_rn <= ");
         out.push_bind_param::<Integer, i32>(breadth)?;
     }
-    push_filters(h, "t.", out)
+    push_filters(h, Qualifier::Alias, out)
 }
 
-/// Body: `SELECT node_id, parent_id, depth FROM arbor_tree ORDER BY depth`.
+/// Body: `SELECT node_id, parent_id, depth FROM arbor_tree ORDER BY depth, node_id`.
 #[derive(Debug, Clone)]
 pub struct Body<ST> {
     _marker: PhantomData<ST>,
@@ -502,7 +425,8 @@ where
         out.push_identifier(CTE)?;
         out.push_sql(" ORDER BY ");
         out.push_identifier("depth")?;
-        Ok(())
+        out.push_sql(", ");
+        out.push_identifier("node_id")
     }
 }
 

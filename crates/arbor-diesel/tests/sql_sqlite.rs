@@ -9,3 +9,10 @@ traversal_tests!(
     <diesel::sqlite::SqliteConnection as diesel::Connection>::establish(":memory:")
         .expect("sqlite")
 );
+
+#[cfg(feature = "derive")]
+persistence_tests!(
+    sqlite_rows,
+    <diesel::sqlite::SqliteConnection as diesel::Connection>::establish(":memory:")
+        .expect("sqlite")
+);

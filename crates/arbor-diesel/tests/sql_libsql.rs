@@ -9,3 +9,8 @@ traversal_tests!(
     diesel_libsql::LibSql,
     <diesel_libsql::LibSqlConnection as diesel::Connection>::establish(":memory:").expect("libsql")
 );
+
+persistence_tests!(
+    libsql_rows,
+    <diesel_libsql::LibSqlConnection as diesel::Connection>::establish(":memory:").expect("libsql")
+);

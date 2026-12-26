@@ -307,6 +307,46 @@ jobs:
         run: cargo audit
         if: steps.scope.outputs.code == 'true'
 
+  postgres:
+    name: PostgreSQL tests (queries, persistence, concurrent moves)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        if: steps.scope.outputs.code == 'true'
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        if: steps.scope.outputs.code == 'true'
+
+      - name: Run arbor-diesel PostgreSQL tests
+        run: cargo test -p arbor-diesel --features postgres,derive --test sql_postgres --verbose
+        env:
+          ARBOR_TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+        if: steps.scope.outputs.code == 'true'
+
   package:
     name: Packages for crates.io (scripts/publish.sh)
     runs-on: ubuntu-latest

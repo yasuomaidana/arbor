@@ -18,6 +18,7 @@ pub use diesel;
 pub use diesel_libsql;
 // publish:skip-end
 
+pub mod persist;
 pub mod sql;
 pub mod table;
 
@@ -25,6 +26,7 @@ pub mod table;
 #[cfg(feature = "derive")]
 pub use arbor_derive::ArborTable;
 
+pub use persist::{PersistError, PersistResult, TableConnection};
 pub use sql::{
     Body, DEFAULT_MAX_DEPTH, Direction, Hierarchy, Scope, ScopeKey, Seed, Step, Traversal,
     TraversalBackend, creates_cycle, reached_depth_limit,

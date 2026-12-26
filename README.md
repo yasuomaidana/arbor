@@ -82,9 +82,8 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 | Downward attribute inheritance & multi-axis precedence (`inherit_by`, `resolve_by_rank`) | **Implemented** | Deterministic resolution by `(axis_rank ASC, depth ASC, specificity DESC)` |
 | Typed `WITH RECURSIVE` SQL traversals (`Hierarchy::descendants`, `Hierarchy::ancestors`) | **Implemented** | Supports discriminator scope, scope key or global visibility, active flag, soft-delete, max depth, and max breadth |
 | SQLite & libSQL recursive CTE integration tests | **Implemented** | Tested in isolated binaries (`sql_sqlite`, `sql_libsql`) |
-| PostgreSQL recursive CTE support | **Implemented** | Compile-checked against `diesel::pg::Pg` |
+| PostgreSQL recursive CTE support | **Implemented** | Integration-tested (`sql_postgres`) |
 | `libsql` feature on crates.io | **Planned** | Waiting for a `diesel-libsql` release with `cte-ext`. Until then use the feature from git, or add the fork to your own manifest |
-| Live PostgreSQL integration test harness | **Planned** | Currently compile-checked; runtime execution covers SQLite and libSQL |
 
 ## Documentation
 
