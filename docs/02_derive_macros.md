@@ -44,18 +44,19 @@ struct Category { /* ... */ }
 - Struct options: `live_when_null = column`, `active_when_true = column`, `scoped(column = "value")`, `scope_key_or_global(column)` or `(column = "value")`, `max_depth = n`, `max_breadth = n`. They form the default hierarchy.
 - `hierarchy(NAME, options...)` is repeatable. Each adds the constant `NAME`, which starts from the struct options and applies its own.
 - Column names and the SQL type of the key come from the Diesel schema, so a wrong column does not compile. The parent column must be the nullable form of the id column.
-- Acceptance: the rows equal those of the hand-written `Hierarchy` on SQLite and libSQL.
+- Acceptance: the rows equal those of the hand-written `Hierarchy` on SQLite, libSQL and PostgreSQL.
 
 ### DERIVE-4: Persistence
 
 | Function | Result |
 |---|---|
 | `load_subtree(conn, id)` | The node and its descendants as structs, by depth |
-| `load_ancestors(conn, id)` | The node and its ancestors as structs, by depth |
+| `load_ancestors(conn, id)` | The node and its ancestors as structs, from the node to the root |
 | `load_tree(conn, id)` | The subtree as nested structs (`Tree<T>`); `None` when the node is not visible |
 | `load_forest(conn)` | Every tree of the hierarchy, from the visible nodes without a parent |
 | `reparent(conn, id, new_parent)` | Moves the node in one transaction |
 
+- [Loading Trees](03_loading_trees.md) shows them in use, starting from a search.
 - Each load is one query, so its rows come from one snapshot.
 - A tree deeper than `max_depth` is an error, not a shorter result.
 - The cycle check of `reparent` ignores the soft-delete, active and scope-key filters and `max_breadth`: a hidden row is still part of the parent chain. It keeps `scoped`, which tells trees in one table apart.

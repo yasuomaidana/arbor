@@ -39,6 +39,7 @@ diesel::table! {
         id -> Text,
         parent_id -> Nullable<Text>,
         domain -> Text,
+        name -> Text,
         items -> BigInt,
         deleted_at -> Nullable<Text>,
     }
@@ -51,21 +52,33 @@ diesel::table! {
 struct Category {
     id: String,
     parent_id: Option<String>,
+    name: String,
     items: i64,
 }
 
 // `Tree<Category>` reads the struct's fields directly and holds the nested trees in `children`.
 fn print(tree: &Tree<Category>) {
-    println!("{}{}: {} items", "  ".repeat(tree.depth), tree.id, tree.items);
+    println!("{}{}: {} items", "  ".repeat(tree.depth), tree.name, tree.items);
     tree.children.iter().for_each(print);
 }
 
 fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistError> {
-    // One recursive query, nested structs. `load_forest(conn)` loads every tree instead.
-    if let Some(tree) = Category::CATALOG.load_tree(conn, "electronics".to_string())? {
+    // Search with Diesel, then load the nested tree with one recursive query.
+    let found = category_nodes::table
+        .filter(category_nodes::domain.eq("catalog"))
+        .filter(category_nodes::name.eq("Electronics"))
+        .select(category_nodes::id)
+        .first::<String>(conn)
+        .optional()?;
+    if let Some(id) = found
+        && let Some(tree) = Category::CATALOG.load_tree(conn, id)?
+    {
         print(&tree);
         println!("total: {:?}", tree.checked_sum_rollup(&|c| c.items));
     }
+
+    // Or load every tree.
+    Category::CATALOG.load_forest(conn)?.iter().for_each(print);
 
     // Rejected if `laptops` is above `computers`, also when another move runs at the same time.
     Category::CATALOG.reparent(conn, "laptops".to_string(), Some("computers".to_string()))
@@ -81,7 +94,9 @@ fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistEr
 | `reparent(conn, id, new_parent)` | Moves the node in one transaction, or reports the cycle |
 | `descendants::<DB>(id)`, `ancestors::<DB>(id)` | The query for `(id, parent_id, depth)` rows |
 
-They exist on the struct for its default hierarchy, and on each named one such as `Category::CATALOG`. The [`arbor-derive`](https://crates.io/crates/arbor-derive) README lists the attributes.
+[Loading Trees](https://github.com/yasuomaidana/arbor/blob/main/docs/03_loading_trees.md) is a complete program: search by name, breadcrumbs, filtered trees and several matches.
+
+The functions exist on the struct for its default hierarchy, and on each named one such as `Category::CATALOG`. The [`arbor-derive`](https://crates.io/crates/arbor-derive) README lists the attributes.
 
 ## Without Macros
 

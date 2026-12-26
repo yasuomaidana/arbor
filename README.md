@@ -43,6 +43,7 @@ diesel::table! {
         id -> Text,
         parent_id -> Nullable<Text>,
         domain -> Text,
+        name -> Text,
         items -> BigInt,
         deleted_at -> Nullable<Text>,
     }
@@ -55,28 +56,40 @@ diesel::table! {
 struct Category {
     id: String,
     parent_id: Option<String>,
+    name: String,
     items: i64,
 }
 
 // `Tree<Category>` reads the struct's fields directly and holds the nested trees in `children`.
 fn print(tree: &Tree<Category>) {
-    println!("{}{}: {} items", "  ".repeat(tree.depth), tree.id, tree.items);
+    println!("{}{}: {} items", "  ".repeat(tree.depth), tree.name, tree.items);
     tree.children.iter().for_each(print);
 }
 
 fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistError> {
-    // One recursive query, nested structs. `load_forest(conn)` loads every tree instead.
-    if let Some(tree) = Category::CATALOG.load_tree(conn, "electronics".to_string())? {
+    // Search with Diesel, then load the nested tree with one recursive query.
+    let found = category_nodes::table
+        .filter(category_nodes::domain.eq("catalog"))
+        .filter(category_nodes::name.eq("Electronics"))
+        .select(category_nodes::id)
+        .first::<String>(conn)
+        .optional()?;
+    if let Some(id) = found
+        && let Some(tree) = Category::CATALOG.load_tree(conn, id)?
+    {
         print(&tree);
         println!("total: {:?}", tree.checked_sum_rollup(&|c| c.items));
     }
+
+    // Or load every tree.
+    Category::CATALOG.load_forest(conn)?.iter().for_each(print);
 
     // Rejected if `laptops` is above `computers`, also when another move runs at the same time.
     Category::CATALOG.reparent(conn, "laptops".to_string(), Some("computers".to_string()))
 }
 ```
 
-A column that is not in the Diesel schema does not compile. [`arbor-derive`](crates/arbor-derive) lists every option. Without a database, `#[derive(ArborNode)]` alone gives a struct `build_forest`.
+[Loading Trees](docs/03_loading_trees.md) shows breadcrumbs, filtered trees and what to do with several matches. A column that is not in the Diesel schema does not compile. [`arbor-derive`](crates/arbor-derive) lists every option. Without a database, `#[derive(ArborNode)]` alone gives a struct `build_forest`.
 
 ### In-memory trees (`arbor-tree`)
 
@@ -144,9 +157,11 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 ## Documentation
 
 - [Architecture & Design Overview](docs/00_overview.md)
+- [Loading Trees from a Database](docs/03_loading_trees.md): search by name, breadcrumbs, filtered trees
 - [Recursive CTE Traversals](docs/cte_hierarchies.md)
 - [Derive Macros](docs/02_derive_macros.md)
 - [Forest Rollups and Attribute Inheritance](docs/tree_aggregation.md)
+- [Rollup Extensions](docs/01_rollup_extensions.md): keyed rollups, and the draft for effective-dated membership
 
 ## License
 

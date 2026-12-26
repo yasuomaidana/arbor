@@ -37,3 +37,10 @@ pub use table::{ArborTable, TableHierarchy, TableTraversal};
 #[cfg(all(doctest, feature = "derive", feature = "sqlite"))]
 #[doc = include_str!("../README.md")]
 struct ReadmeExamples;
+
+// publish:skip-begin
+/// Runs the guide in `docs/`, which is outside this package.
+#[cfg(all(doctest, feature = "derive", feature = "sqlite"))]
+#[doc = include_str!("../../../docs/03_loading_trees.md")]
+struct LoadingTreesGuide;
+// publish:skip-end
