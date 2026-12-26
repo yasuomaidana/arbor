@@ -69,6 +69,7 @@ dependencies = [
 name = "arbor-diesel"
 version = "0.1.1"
 dependencies = [
+ "arbor-derive",
  "arbor-tree",
  "diesel",
  "diesel-cte-ext",

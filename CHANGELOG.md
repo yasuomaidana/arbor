@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `arbor-diesel`: the `ArborTable` trait and `TableHierarchy`, which know the key type of a table, and the `derive` feature with `#[derive(ArborTable)]`.
 - `arbor-tree`: the `ArborNode` trait and `Tree<T>`, a tree of a caller's own struct whose fields are read directly, and the `derive` feature with `#[derive(ArborNode)]`.
 - `arbor-derive`: new crate with the derive macros.
 

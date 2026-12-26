@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ArborTable` and `TableHierarchy`: recursive queries that take the key type from the table.
+- Feature `derive`: `#[derive(ArborTable)]` builds the hierarchies from a struct's Diesel schema.
+- The `diesel` crate is re-exported for the generated code.
+
 ### Changed
 
 - The crate can be published on crates.io. The published version leaves out the `libsql` feature, which needs a git dependency; the repository keeps it.

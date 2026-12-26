@@ -134,11 +134,11 @@ jobs:
         if: steps.scope.outputs.code == 'true'
 
       - name: Run Clippy (arbor-diesel sqlite + postgres)
-        run: cargo clippy -p arbor-diesel --all-targets --features sqlite,postgres -- -D warnings
+        run: cargo clippy -p arbor-diesel --all-targets --features sqlite,postgres,derive -- -D warnings
         if: steps.scope.outputs.code == 'true'
 
       - name: Run Clippy (arbor-diesel libsql)
-        run: cargo clippy -p arbor-diesel --all-targets --features libsql -- -D warnings
+        run: cargo clippy -p arbor-diesel --all-targets --features libsql,derive -- -D warnings
         if: steps.scope.outputs.code == 'true'
 
   complexity:
@@ -216,21 +216,21 @@ jobs:
         if: steps.scope.outputs.code == 'true'
 
       - name: Run arbor-diesel SQLite tests
-        run: cargo test -p arbor-diesel --all-targets --features sqlite --verbose
+        run: cargo test -p arbor-diesel --all-targets --features sqlite,derive --verbose
         if: steps.scope.outputs.code == 'true'
 
       - name: Run arbor-diesel libSQL tests
         if: steps.scope.outputs.code == 'true' && (runner.os != 'Windows')
-        run: cargo test -p arbor-diesel --all-targets --features libsql --verbose
+        run: cargo test -p arbor-diesel --all-targets --features libsql,derive --verbose
 
       - name: Check arbor-diesel PostgreSQL backend
-        run: cargo check -p arbor-diesel --features postgres
+        run: cargo check -p arbor-diesel --features postgres,derive
         if: steps.scope.outputs.code == 'true'
 
       - name: Run documentation tests
         run: |
           cargo test --doc -p arbor-tree --all-features
-          cargo test --doc -p arbor-diesel --features sqlite
+          cargo test --doc -p arbor-diesel --features sqlite,derive
         if: steps.scope.outputs.code == 'true'
 
   coverage:
@@ -265,7 +265,7 @@ jobs:
       - name: Generate Code Coverage Report (LCOV & Summary)
         run: |
           MIN=$(awk '/^\[coverage\]/{t=1;next} /^\[/{t=0} t && $1=="min_percent"{print int($3)}' .github/dendrite/directives.toml)
-          cargo llvm-cov -p arbor-tree -p arbor-derive -p arbor-diesel --features arbor-tree/derive,arbor-diesel/sqlite --fail-under-lines "$MIN" --lcov --output-path lcov.info
+          cargo llvm-cov -p arbor-tree -p arbor-derive -p arbor-diesel --features arbor-diesel/derive,arbor-diesel/sqlite --fail-under-lines "$MIN" --lcov --output-path lcov.info
           cargo llvm-cov report --summary-only
         if: steps.scope.outputs.code == 'true'
 

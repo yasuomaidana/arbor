@@ -3,6 +3,9 @@
 //! plain `diesel::sqlite` connection opens, so the two must not share a process.
 #![allow(dead_code)]
 
+#[cfg(feature = "derive")]
+pub mod derived;
+
 pub use arbor_diesel::sql::{Hierarchy, creates_cycle, reached_depth_limit};
 
 pub const SCHEMA: &str = "
@@ -182,6 +185,28 @@ macro_rules! traversal_tests {
                     .expect("order");
                 assert_eq!(categories.len(), 7);
                 assert_eq!(ids(&order), vec!["a", "b"]);
+            }
+
+            #[cfg(feature = "derive")]
+            #[rstest]
+            fn derived_queries_need_no_sql_types() {
+                use super::common::derived::{Category, Order};
+                use arbor_diesel::ArborTable;
+
+                let mut conn = conn();
+                let subtree: Vec<Row> = Category::CATALOG
+                    .descendants::<$backend>("computers".to_string())
+                    .load(&mut conn)
+                    .expect("descendants");
+                assert_eq!(subtree, load_descendants(&CATALOG, "computers"));
+                let above: Vec<Row> = Category::ancestors::<$backend>("computers".to_string())
+                    .load(&mut conn)
+                    .expect("ancestors");
+                assert_eq!(ids(&above), vec!["computers", "electronics"]);
+                let orders: Vec<Row> = Order::descendants::<$backend>("a".to_string())
+                    .load(&mut conn)
+                    .expect("orders");
+                assert_eq!(ids(&orders), vec!["a", "b"]);
             }
 
             #[rstest]
