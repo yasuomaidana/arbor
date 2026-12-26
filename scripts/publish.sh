@@ -45,7 +45,8 @@ fi
 
 copy=$(mktemp -d)
 trap 'rm -rf "$copy"' EXIT HUP INT TERM
-git archive HEAD | tar -x -C "$copy"
+# -m: the files get the current time, not the commit's, or cargo would take a build of an older copy as fresh.
+git archive HEAD | tar -x -m -C "$copy"
 strip "$copy"
 if grep -nE '^[^#]*git *=' "$copy"/Cargo.toml "$copy"/crates/*/Cargo.toml; then
     echo "publish: crates.io does not take git dependencies: mark them with publish:skip" >&2
