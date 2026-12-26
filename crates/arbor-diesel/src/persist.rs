@@ -146,15 +146,16 @@ where
 }
 
 /// SQLite and libSQL let one transaction write at a time, so only PostgreSQL needs the lock.
+#[cfg(feature = "postgres")]
 fn is_postgres<DB: 'static>() -> bool {
-    #[cfg(feature = "postgres")]
-    {
-        TypeId::of::<DB>() == TypeId::of::<diesel::pg::Pg>()
-    }
-    #[cfg(not(feature = "postgres"))]
-    {
-        false
-    }
+    TypeId::of::<DB>() == TypeId::of::<diesel::pg::Pg>()
+}
+
+/// The PostgreSQL backend type is only known with the `postgres` feature.
+#[cfg(not(feature = "postgres"))]
+#[allow(clippy::extra_unused_type_parameters)] // Same signature as with the feature.
+const fn is_postgres<DB: 'static>() -> bool {
+    false
 }
 
 impl<T: ArborTable> TableHierarchy<T> {
@@ -216,10 +217,13 @@ impl<T: ArborTable> TableHierarchy<T> {
     /// stored parents even through rows that the filters hide. Only the parent column changes.
     ///
     /// Concurrent moves cannot form a cycle together. SQLite and libSQL let one transaction write at
-    /// a time. On PostgreSQL (feature `postgres`), moves within one table wait for each other with an
+    /// a time. On PostgreSQL, moves within one table wait for each other with an
     /// advisory lock that ends with the transaction. A `REPEATABLE READ` transaction could not see
     /// the move it waited for, so it gets [`PersistError::RepeatableRead`]. An `UPDATE` of the parent
     /// column that does not go through this function is not covered.
+    ///
+    /// The lock needs the `postgres` feature of this crate: enabling PostgreSQL only on `diesel` and
+    /// `diesel-cte-ext` compiles, but moves are then not protected from each other.
     pub fn reparent<C>(
         self,
         conn: &mut C,
