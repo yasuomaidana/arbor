@@ -12,6 +12,7 @@ Database-free acyclic trees and forest algorithms for Rust. `arbor-tree` operate
 | **Rollups** | `rollup` (generic bottom-up fold), `sum_rollup` (generic over `Add + Sum`), `checked_sum_rollup` (generic over `CheckedAdd`, returns `None` on overflow) | always |
 | **Keyed rollups** | `keyed_rollup(forest, pairs, combine)` and `checked_sum_keyed_rollup(forest, pairs)`: subtree totals per node and per key (`KeyedRollupError` names the node and key on overflow) | always |
 | **Inheritance & Precedence** | `inherit_by(forest, attrs)` and `resolve_by_rank(candidates)` (`RankedCandidate`) | always |
+| **Your own structs** | `ArborNode`: `build_forest` gives a `Tree<YourStruct>`, whose nodes read your fields directly and hold `children` | always; `#[derive(ArborNode)]` with `derive` |
 | **TypeScript bindings** | `ts-rs` derives on `FlatNode`, `TreeNode`, and `TreeError` | `to-typescript` |
 
 ## Quick Example

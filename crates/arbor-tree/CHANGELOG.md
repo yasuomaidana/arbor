@@ -5,6 +5,15 @@ All notable changes to `arbor-tree` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `ArborNode`: a trait for structs that know their own id and their parent's id, with `into_flat_node` and `build_forest`.
+- `Tree<T>`: a `TreeNode` that takes its id type from the struct.
+- `TreeNode` dereferences to its `data`, so `node.name` reads a field of the struct.
+- Feature `derive`: `#[derive(ArborNode)]`, from the new crate `arbor-derive`.
+
 ## [0.1.1] - 2026-12-25
 
 ### Added

@@ -9,12 +9,14 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 | Crate | Description | Dependencies |
 |---|---|---|
 | [`arbor-tree`](crates/arbor-tree) | Database-free in-memory forests (`FlatNode`, `TreeNode`), cycle guards (`would_create_cycle`), pre/post-order iterators, generic bottom-up rollups (`rollup`, `sum_rollup`, `checked_sum_rollup`), rollups per node and key (`keyed_rollup`), downward attribute inheritance (`inherit_by`), and multi-axis rank resolution (`resolve_by_rank`). | `serde`, `thiserror`, optional `ts-rs` |
+| [`arbor-derive`](crates/arbor-derive) | The derive macros behind the `derive` features. Use it through `arbor-tree`. | `syn`, `quote`, `proc-macro2` |
 | [`arbor-diesel`](crates/arbor-diesel) | Typed `WITH RECURSIVE` descendant and ancestor traversals (`Hierarchy`, `Scope`, `ScopeKey`, `Direction`, `Traversal`) on Diesel, built on `diesel-cte-ext`. | `arbor-tree`, `diesel`, `diesel-cte-ext` |
 
 ## Feature Table
 
 | Crate | Feature | Default | What it enables |
 |---|---|---|---|
+| `arbor-tree` | `derive` | No | `#[derive(ArborNode)]` |
 | `arbor-tree` | `to-typescript` | No | `ts-rs` TypeScript type export derives on `FlatNode`, `TreeNode`, and `TreeError` |
 | `arbor-diesel` | `sqlite` | No | Recursive CTE execution on `diesel::sqlite::Sqlite` |
 | `arbor-diesel` | `postgres` | No | Recursive CTE execution on `diesel::pg::Pg` |

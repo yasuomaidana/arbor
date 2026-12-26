@@ -11,12 +11,14 @@ categories = ["data-structures", "algorithms"]
 documentation = "https://docs.rs/arbor-tree"
 
 [dependencies]
+arbor-derive = { workspace = true, optional = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
 ts-rs = { workspace = true, optional = true }
 
 [features]
 default = []
+derive = ["dep:arbor-derive"]
 to-typescript = ["dep:ts-rs"]
 
 [dev-dependencies]

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `arbor-tree`: the `ArborNode` trait and `Tree<T>`, a tree of a caller's own struct whose fields are read directly, and the `derive` feature with `#[derive(ArborNode)]`.
+- `arbor-derive`: new crate with the derive macros.
+
 ### Changed
 
 - `arbor-diesel`: the crate can be published on crates.io. The published version leaves out the `libsql` feature, which needs a git dependency; the repository keeps it.
