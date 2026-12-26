@@ -58,6 +58,9 @@ export CARGO_TARGET_DIR
 if [ "$mode" = --execute ]; then
     cargo publish --workspace
 else
-    cargo package --workspace
+    # Between releases the workspace version is already on crates.io, and cargo would verify a package against
+    # that published dependency. So the copy is built instead; `cargo publish` verifies the packages itself.
+    cargo build --workspace --all-features
+    cargo package --workspace --no-verify
 fi
 echo "publish: $mode finished for $(git -C "$root" rev-parse --short HEAD)"
