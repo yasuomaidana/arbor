@@ -61,6 +61,7 @@ struct Category { /* ... */ }
 - Concurrent moves must not form a cycle together. SQLite and libSQL let one transaction write at a time. On PostgreSQL, `reparent` first takes a transaction-level advisory lock keyed by the table name, so it reads after the previous move has finished. Moves in other tables do not wait.
 - `REPEATABLE READ` keeps reading from its first snapshot, so the lock cannot help there and `reparent` returns an error. `READ COMMITTED` and `SERIALIZABLE` work.
 - An `UPDATE` of the parent column outside `reparent` bypasses the lock.
+- The lock needs the `postgres` feature of `arbor-diesel`; without it the crate cannot recognise the backend.
 
 ## 4. Decisions
 
