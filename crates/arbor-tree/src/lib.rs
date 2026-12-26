@@ -29,3 +29,8 @@ pub use error::TreeError;
 pub use inherit::{RankedCandidate, inherit_by, resolve_by_rank};
 pub use keyed::{KeyedRollupError, checked_sum_keyed_rollup, keyed_rollup};
 pub use node::{CheckedAdd, FlatNode, PostOrderIter, PreOrderIter, TreeNode, would_create_cycle};
+
+/// Compiles the examples of the README.
+#[cfg(all(doctest, feature = "derive"))]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

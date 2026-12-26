@@ -8,9 +8,9 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 
 | Crate | Description | Dependencies |
 |---|---|---|
-| [`arbor-tree`](crates/arbor-tree) | Database-free in-memory forests (`FlatNode`, `TreeNode`), cycle guards (`would_create_cycle`), pre/post-order iterators, generic bottom-up rollups (`rollup`, `sum_rollup`, `checked_sum_rollup`), rollups per node and key (`keyed_rollup`), downward attribute inheritance (`inherit_by`), and multi-axis rank resolution (`resolve_by_rank`). | `serde`, `thiserror`, optional `ts-rs` |
+| [`arbor-tree`](crates/arbor-tree) | Database-free in-memory forests (`FlatNode`, `TreeNode`), cycle guards (`would_create_cycle`), pre/post-order iterators, generic bottom-up rollups (`rollup`, `sum_rollup`, `checked_sum_rollup`), rollups per node and key (`keyed_rollup`), downward attribute inheritance (`inherit_by`), multi-axis rank resolution (`resolve_by_rank`), and trees of your own structs (`ArborNode`, `Tree<T>`). | `serde`, `thiserror`, optional `ts-rs` |
 | [`arbor-derive`](crates/arbor-derive) | The derive macros behind the `derive` features. Use it through `arbor-tree` and `arbor-diesel`. | `syn`, `quote`, `proc-macro2` |
-| [`arbor-diesel`](crates/arbor-diesel) | Typed `WITH RECURSIVE` descendant and ancestor traversals (`Hierarchy`, `Scope`, `ScopeKey`, `Direction`, `Traversal`) on Diesel, built on `diesel-cte-ext`. | `arbor-tree`, `diesel`, `diesel-cte-ext` |
+| [`arbor-diesel`](crates/arbor-diesel) | Typed `WITH RECURSIVE` descendant and ancestor traversals (`Hierarchy`, `ArborTable`), loading of whole rows and safe moves on Diesel, built on `diesel-cte-ext`. | `arbor-tree`, `diesel`, `diesel-cte-ext` |
 
 ## Feature Table
 
@@ -24,6 +24,72 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 | `arbor-diesel` | `libsql` | No | Recursive CTE execution on `diesel_libsql::LibSql`. Only from git: crates.io releases leave it out |
 
 ## Quick Start
+
+### Derive it from your structs
+
+```toml
+[dependencies]
+arbor-tree = { version = "0.2", features = ["derive"] }
+arbor-diesel = { version = "0.2", features = ["derive", "sqlite"] }
+```
+
+```rust
+use arbor_diesel::ArborTable;
+use arbor_tree::{ArborNode, Tree};
+use diesel::prelude::*;
+
+diesel::table! {
+    category_nodes (id) {
+        id -> Text,
+        parent_id -> Nullable<Text>,
+        domain -> Text,
+        name -> Text,
+        items -> BigInt,
+        deleted_at -> Nullable<Text>,
+    }
+}
+
+#[derive(Queryable, Selectable, ArborNode, ArborTable)]
+#[diesel(table_name = category_nodes)]
+#[arbor(live_when_null = deleted_at, max_depth = 32)]
+#[arbor(hierarchy(CATALOG, scoped(domain = "catalog")))]
+struct Category {
+    id: String,
+    parent_id: Option<String>,
+    name: String,
+    items: i64,
+}
+
+// `Tree<Category>` reads the struct's fields directly and holds the nested trees in `children`.
+fn print(tree: &Tree<Category>) {
+    println!("{}{}: {} items", "  ".repeat(tree.depth), tree.name, tree.items);
+    tree.children.iter().for_each(print);
+}
+
+fn reorganise(conn: &mut SqliteConnection) -> Result<(), arbor_diesel::PersistError> {
+    // Search with Diesel, then load the nested tree with one recursive query.
+    let found = category_nodes::table
+        .filter(category_nodes::domain.eq("catalog"))
+        .filter(category_nodes::name.eq("Electronics"))
+        .select(category_nodes::id)
+        .first::<String>(conn)
+        .optional()?;
+    if let Some(id) = found
+        && let Some(tree) = Category::CATALOG.load_tree(conn, id)?
+    {
+        print(&tree);
+        println!("total: {:?}", tree.checked_sum_rollup(&|c| c.items));
+    }
+
+    // Or load every tree.
+    Category::CATALOG.load_forest(conn)?.iter().for_each(print);
+
+    // Rejected if `laptops` is above `computers`, also when another move runs at the same time.
+    Category::CATALOG.reparent(conn, "laptops".to_string(), Some("computers".to_string()))
+}
+```
+
+[Loading Trees](docs/03_loading_trees.md) shows breadcrumbs, filtered trees and what to do with several matches. A column that is not in the Diesel schema does not compile. [`arbor-derive`](crates/arbor-derive) lists every option. Without a database, `#[derive(ArborNode)]` alone gives a struct `build_forest`.
 
 ### In-memory trees (`arbor-tree`)
 
@@ -45,7 +111,7 @@ assert!(would_create_cycle(&pairs, &"root", &Some("readme")));
 # Ok::<(), arbor_tree::TreeError>(())
 ```
 
-### Recursive SQL traversals (`arbor-diesel`)
+### Hand-written hierarchies (`arbor-diesel`)
 
 ```rust,ignore
 use arbor_diesel::sql::{Hierarchy, creates_cycle, reached_depth_limit};
@@ -74,6 +140,9 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 
 | Capability | Status | Notes |
 |---|---|---|
+| Derive macros (`ArborNode`, `ArborTable`) | **Implemented** | Typed hierarchies from the Diesel schema; several per table |
+| Nested trees of your structs (`load_tree`, `load_forest`) and lists (`load_subtree`, `load_ancestors`) | **Implemented** | One query; an error instead of a truncated tree |
+| Moving a node (`reparent`) | **Implemented** | One transaction with a cycle check, safe with concurrent moves |
 | Adjacency-list forest construction & cycle detection (`FlatNode`, `TreeNode::build_forest`) | **Implemented** | Rejects self-parents, missing parents, and attached or detached cycles |
 | Pre-order & post-order pull iterators (`PreOrderIter`, `PostOrderIter`) | **Implemented** | Zero-allocation borrowing iterators |
 | Re-parenting cycle guard (`would_create_cycle`, `creates_cycle`) | **Implemented** | Available both in memory and over SQL ancestor query results |
@@ -88,8 +157,11 @@ assert!(!reached_depth_limit(&CATEGORIES, &subtree));
 ## Documentation
 
 - [Architecture & Design Overview](docs/00_overview.md)
+- [Loading Trees from a Database](docs/03_loading_trees.md): search by name, breadcrumbs, filtered trees
 - [Recursive CTE Traversals](docs/cte_hierarchies.md)
+- [Derive Macros](docs/02_derive_macros.md)
 - [Forest Rollups and Attribute Inheritance](docs/tree_aggregation.md)
+- [Rollup Extensions](docs/01_rollup_extensions.md): keyed rollups, and the draft for effective-dated membership
 
 ## License
 

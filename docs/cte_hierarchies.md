@@ -28,6 +28,8 @@ const CATALOG: Hierarchy = Hierarchy::new("category_nodes", "id", "parent_id")
     .max_breadth(100);
 ```
 
+`#[derive(ArborTable)]` builds the same value from a Diesel struct: see [Derive Macros](02_derive_macros.md).
+
 ## 2. Generated SQL Structure
 
 Calling `descendants::<DB, ST, K>(start)` emits backend-quoted identifiers and bound parameters (`?` or `$n`):
@@ -50,7 +52,7 @@ The `WITH RECURSIVE` envelope is assembled by `diesel_cte_ext::builders::with_re
 
 ## 3. Cycle Safety in Two Layers
 
-1. **Before writing:** call `arbor_tree::would_create_cycle(pairs, node, new_parent)` in memory, or load `hierarchy.ancestors(new_parent)` and check `arbor_diesel::creates_cycle(node, &rows)`.
+1. **Before writing:** move nodes with `reparent`, which checks and writes in one transaction ([Derive Macros](02_derive_macros.md), DERIVE-4). Without a struct, call `arbor_tree::would_create_cycle(pairs, node, new_parent)` in memory, or load `hierarchy.ancestors(new_parent)` and check `arbor_diesel::creates_cycle(node, &rows)`. That check does not see rows the filters hide, and a concurrent move can still form a cycle after it.
 2. **While reading:** `max_depth` guarantees termination even if cyclic data exists in the table, and `reached_depth_limit(&hierarchy, &rows)` reports whether any row reached `max_depth`.
 
 Database schemas should also enforce `CHECK (parent_id <> id)` and `ON DELETE RESTRICT` on the parent foreign key.

@@ -32,3 +32,15 @@ pub use sql::{
     TraversalBackend, creates_cycle, reached_depth_limit,
 };
 pub use table::{ArborTable, TableHierarchy, TableTraversal};
+
+/// Compiles the examples of the README.
+#[cfg(all(doctest, feature = "derive", feature = "sqlite"))]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;
+
+// publish:skip-begin
+/// Runs the guide in `docs/`, which is outside this package.
+#[cfg(all(doctest, feature = "derive", feature = "sqlite"))]
+#[doc = include_str!("../../../docs/03_loading_trees.md")]
+struct LoadingTreesGuide;
+// publish:skip-end
