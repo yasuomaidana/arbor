@@ -15,19 +15,23 @@ Typed `WITH RECURSIVE` descendant and ancestor traversals for adjacency-list hie
 The traversals work on every backend that implements `diesel_cte_ext::RecursiveBackend`, libSQL included. Its `diesel-libsql` crate only has that support in a git fork (upstream PRs `yackey-labs/diesel-libsql#5` and `#6`), and crates.io takes no git dependencies. So:
 
 - **From git**, enable the `libsql` feature of `arbor-diesel`, which adds and re-exports the fork.
-- **From crates.io**, that feature does not exist. Add the fork to your own manifest:
+- **From crates.io**, that feature does not exist. Add the fork to your own manifest. Version 0.2, for Diesel 2.3, needs this tag:
 
 ```toml
-diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", rev = "d6ae3ff39bd74f97cd16b993e8bd5c4f26e5dacf", features = ["cte-ext"] }
+diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", features = ["cte-ext"] }
 ```
+
+The fork for Diesel 2.4 is the tag `v0.2.0-fork.1`.
 
 ## Quick Example
 
 ```toml
 [dependencies]
-arbor-tree = { version = "0.2", features = ["derive"] }
-arbor-diesel = { version = "0.2", features = ["derive", "sqlite"] }
+arbor-tree = { git = "https://github.com/yasuomaidana/arbor", tag = "v0.3.0", features = ["derive"] }
+arbor-diesel = { git = "https://github.com/yasuomaidana/arbor", tag = "v0.3.0", features = ["derive", "sqlite"] }
 ```
+
+Version 0.3 needs Diesel 2.4 and is available from git only, until `diesel-cte-ext` 0.4 is on crates.io. For Diesel 2.3, use version `0.2` from crates.io.
 
 ```rust
 use arbor_diesel::ArborTable;

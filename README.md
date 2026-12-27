@@ -29,9 +29,11 @@ Generic, application-agnostic acyclic trees and typed recursive-CTE SQL traversa
 
 ```toml
 [dependencies]
-arbor-tree = { version = "0.2", features = ["derive"] }
-arbor-diesel = { version = "0.2", features = ["derive", "sqlite"] }
+arbor-tree = { git = "https://github.com/yasuomaidana/arbor", tag = "v0.3.0", features = ["derive"] }
+arbor-diesel = { git = "https://github.com/yasuomaidana/arbor", tag = "v0.3.0", features = ["derive", "sqlite"] }
 ```
+
+Version 0.3 needs Diesel 2.4 and is available from git only, until `diesel-cte-ext` 0.4 is on crates.io. For Diesel 2.3, use version `0.2` from crates.io.
 
 ```rust
 use arbor_diesel::ArborTable;

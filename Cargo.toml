@@ -7,7 +7,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 authors = ["Yasuo I. Maidana P."]
@@ -15,8 +15,8 @@ repository = "https://github.com/yasuomaidana/arbor"
 
 [workspace.dependencies]
 # Exact: the generated code calls into the arbor-tree and arbor-diesel of the same release.
-arbor-derive = { path = "crates/arbor-derive", version = "=0.2.0" }
-arbor-tree = { path = "crates/arbor-tree", version = "0.2.0" }
+arbor-derive = { path = "crates/arbor-derive", version = "=0.3.0" }
+arbor-tree = { path = "crates/arbor-tree", version = "0.3.0" }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
 ts-rs = "12.0"
@@ -31,5 +31,5 @@ diesel = { version = "2.4", default-features = false }
 diesel-cte-ext = { git = "https://github.com/leynos/diesel-cte-ext", rev = "95ca9fdf84c161cb85ee94366e19cde982f81b14", default-features = false }
 # publish:skip-begin
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
-diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", rev = "d6ae3ff39bd74f97cd16b993e8bd5c4f26e5dacf", default-features = false }
+diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.2.0-fork.1", default-features = false }
 # publish:skip-end
