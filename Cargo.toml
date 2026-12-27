@@ -26,8 +26,8 @@ syn = "2.0"
 rstest = "0.28"
 proptest = { version = "1", default-features = false, features = ["std"] }
 diesel = { version = "2.4", default-features = false }
-# 0.4 is not on crates.io yet; this is the 0.4.0 commit on the main branch. It must be a crates.io version again before
-# the next publish: scripts/publish.sh stops on a git dependency.
+# TEMPORARY: 0.4.0 is not on crates.io yet, so this is its commit on the main branch. Use "0.4" once it is published, and
+# remove the exceptions in scripts/check-release-refs.sh and scripts/publish.sh. Until then arbor-diesel is not published.
 diesel-cte-ext = { git = "https://github.com/leynos/diesel-cte-ext", rev = "95ca9fdf84c161cb85ee94366e19cde982f81b14", default-features = false }
 # publish:skip-begin
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).

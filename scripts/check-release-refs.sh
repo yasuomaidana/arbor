@@ -7,6 +7,10 @@
 #   * a workflow checks out or installs from a develop ref (`ref:`, `--branch`, a *_REF variable defaulting to it);
 #   * a Markdown or workflow file links to a develop branch (blob/develop, tree/develop, raw/develop).
 #
+# TEMPORARY exception, for one dependency at one commit: https://github.com/leynos/diesel-cte-ext at
+# 95ca9fdf84c161cb85ee94366e19cde982f81b14 (its 0.4.0). Any other rev still fails. Remove it, here, in
+# scripts/publish.sh and in their self-tests, when diesel-cte-ext 0.4.0 is on crates.io.
+#
 # Usage: scripts/check-release-refs.sh [root]   (default: the current directory)
 
 root=${1:-.}
@@ -41,8 +45,14 @@ while IFS= read -r manifest; do
     [ -f "$manifest" ] || continue
     awk -v file="$manifest" '
         function bad(where, msg) { printf "%s\t%d: %s\n", file, where, msg; status = 1 }
+        function interim(text) { # the temporary exception described above
+            return text ~ /(^|[ \t{,\n])git[ \t]*=[ \t]*"https:\/\/github\.com\/leynos\/diesel-cte-ext"/ &&
+                   text ~ /(^|[ \t{,\n])rev[ \t]*=[ \t]*"95ca9fdf84c161cb85ee94366e19cde982f81b14"/ &&
+                   text !~ /(^|[ \t{,\n])(branch|tag)[ \t]*=/
+        }
         function verdict(text, where,    branch) {
             if (text !~ /(^|[ \t{,\n])git[ \t]*=/) return
+            if (interim(text)) return
             if (text ~ /(^|[ \t{,\n])rev[ \t]*=/) { bad(where, "git dependency pinned by rev; use tag = \"vX.Y.Z\""); return }
             branch = ""
             if (match(text, /branch[ \t]*=[ \t]*"[^"]*"/)) {

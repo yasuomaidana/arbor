@@ -37,6 +37,21 @@ run_case "git dependency on develop" fail \
     'printf "[dependencies]\nx = { git = \"https://github.com/o/x\", branch = \"develop\" }\n" > Cargo.toml'
 run_case "git dependency pinned by rev" fail \
     'printf "[dependencies]\nx = { git = \"https://github.com/o/x\", rev = \"abc123\" }\n" > Cargo.toml'
+# Temporary exception: remove these cases with it.
+run_case "interim pin: diesel-cte-ext at its 0.4.0 commit" pass \
+    'printf "[dependencies]\nx = { git = \"https://github.com/leynos/diesel-cte-ext\", rev = \"95ca9fdf84c161cb85ee94366e19cde982f81b14\" }\n" > Cargo.toml'
+run_case "interim pin: table form" pass \
+    'printf "[dependencies.x]\ngit = \"https://github.com/leynos/diesel-cte-ext\"\nrev = \"95ca9fdf84c161cb85ee94366e19cde982f81b14\"\n" > Cargo.toml'
+run_case "interim pin: another commit" fail \
+    'printf "[dependencies]\nx = { git = \"https://github.com/leynos/diesel-cte-ext\", rev = \"0000000000000000000000000000000000000000\" }\n" > Cargo.toml'
+run_case "interim pin: a shortened commit" fail \
+    'printf "[dependencies]\nx = { git = \"https://github.com/leynos/diesel-cte-ext\", rev = \"95ca9fdf\" }\n" > Cargo.toml'
+run_case "interim pin: another repository at that commit" fail \
+    'printf "[dependencies]\nx = { git = \"https://github.com/o/diesel-cte-ext\", rev = \"95ca9fdf84c161cb85ee94366e19cde982f81b14\" }\n" > Cargo.toml'
+run_case "interim pin: a repository with a longer name" fail \
+    'printf "[dependencies]\nx = { git = \"https://github.com/leynos/diesel-cte-ext-x\", rev = \"95ca9fdf84c161cb85ee94366e19cde982f81b14\" }\n" > Cargo.toml'
+run_case "interim pin: another rev beside it" fail \
+    'printf "[dependencies]\nx = { git = \"https://github.com/leynos/diesel-cte-ext\", rev = \"95ca9fdf84c161cb85ee94366e19cde982f81b14\" }\ny = { git = \"https://github.com/o/y\", rev = \"abc123\" }\n" > Cargo.toml'
 run_case "table form without tag" fail \
     'printf "[dependencies.x]\ngit = \"https://github.com/o/x\"\n" > Cargo.toml'
 run_case "patch section without tag" fail \
