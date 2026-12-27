@@ -18,7 +18,7 @@ The traversals work on every backend that implements `diesel_cte_ext::RecursiveB
 - **From crates.io**, that feature does not exist. Add the fork to your own manifest:
 
 ```toml
-diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", features = ["cte-ext"] }
+diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", rev = "d6ae3ff39bd74f97cd16b993e8bd5c4f26e5dacf", features = ["cte-ext"] }
 ```
 
 ## Quick Example
