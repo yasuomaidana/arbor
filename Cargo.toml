@@ -7,7 +7,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 authors = ["Yasuo I. Maidana P."]
@@ -15,19 +15,21 @@ repository = "https://github.com/yasuomaidana/arbor"
 
 [workspace.dependencies]
 # Exact: the generated code calls into the arbor-tree and arbor-diesel of the same release.
-arbor-derive = { path = "crates/arbor-derive", version = "=0.2.0" }
-arbor-tree = { path = "crates/arbor-tree", version = "0.2.0" }
+arbor-derive = { path = "crates/arbor-derive", version = "=0.3.0" }
+arbor-tree = { path = "crates/arbor-tree", version = "0.3.0" }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
 ts-rs = "12.0"
 proc-macro2 = "1.0"
 quote = "1.0"
-syn = "2.0"
-rstest = "0.28"
+syn = "3.0"
+rstest = "0.29"
 proptest = { version = "1", default-features = false, features = ["std"] }
-diesel = { version = "2.3", default-features = false }
-diesel-cte-ext = { version = "0.3", default-features = false }
+diesel = { version = "2.4", default-features = false }
+# TEMPORARY: 0.4.0 is not on crates.io yet, so this is its commit on the main branch. Use "0.4" once it is published, and
+# remove the exceptions in scripts/check-release-refs.sh and scripts/publish.sh. Until then arbor-diesel is not published.
+diesel-cte-ext = { git = "https://github.com/leynos/diesel-cte-ext", rev = "95ca9fdf84c161cb85ee94366e19cde982f81b14", default-features = false }
 # publish:skip-begin
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
-diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", default-features = false }
+diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.3.0-fork.1", default-features = false }
 # publish:skip-end

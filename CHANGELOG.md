@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-27
+
+### Changed
+
+- `arbor-diesel`: requires Diesel 2.4 and `diesel-cte-ext` 0.4. Both are part of its public API, so this is a breaking change for its users. `diesel-cte-ext` 0.4 is not on crates.io yet and is pinned by commit; until it is published, this version is available from its git tag only.
+- `arbor-diesel`: the `libsql` feature uses the Diesel 2.4 version of the `diesel-libsql` fork.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

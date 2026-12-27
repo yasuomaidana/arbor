@@ -5,6 +5,12 @@ All notable changes to `arbor-diesel` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-27
+
+### Changed
+
+- Requires Diesel 2.4 and `diesel-cte-ext` 0.4. Both are part of the public API, so this is a breaking change. `diesel-cte-ext` 0.4 is pinned by commit until it is on crates.io, so this version is available from its git tag only.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
