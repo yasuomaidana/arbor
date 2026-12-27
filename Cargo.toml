@@ -31,5 +31,5 @@ diesel = { version = "2.4", default-features = false }
 diesel-cte-ext = { git = "https://github.com/leynos/diesel-cte-ext", rev = "95ca9fdf84c161cb85ee94366e19cde982f81b14", default-features = false }
 # publish:skip-begin
 # Fork with SQLite insert semantics, chrono and `cte-ext` (upstream PRs yackey-labs/diesel-libsql#5, #6).
-diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.2.0-fork.1", default-features = false }
+diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.3.0-fork.1", default-features = false }
 # publish:skip-end

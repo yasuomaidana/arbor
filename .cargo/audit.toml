@@ -5,7 +5,7 @@
 
 [advisories]
 ignore = [
-    # h2 0.3, rustls 0.22, rustls-webpki 0.102: libsql 0.9 via diesel-libsql 0.1.4.
+    # h2 0.3, rustls 0.22, rustls-webpki 0.102: libsql 0.10 via diesel-libsql.
     "RUSTSEC-2026-0258",
     "RUSTSEC-2026-0346",
     "RUSTSEC-2026-0349",

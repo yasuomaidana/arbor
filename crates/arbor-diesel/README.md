@@ -21,7 +21,7 @@ The traversals work on every backend that implements `diesel_cte_ext::RecursiveB
 diesel-libsql = { git = "https://github.com/yasuomaidana/diesel-libsql", tag = "v0.1.5-fork.1", features = ["cte-ext"] }
 ```
 
-The fork for Diesel 2.4 is the tag `v0.2.0-fork.1`.
+The fork for Diesel 2.4 is the tag `v0.3.0-fork.1`.
 
 ## Quick Example
 
