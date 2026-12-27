@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- No change in this crate; it shares the workspace version.
+- Uses `syn` 3. The macros behave as before.
 
 ## [0.2.0] - 2026-12-25
 
